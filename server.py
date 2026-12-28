@@ -1,4 +1,4 @@
-"""MCP-сервер для Ozon Seller API.
+"""MCP-сервер для Ozon Seller API (v3.18).
 
 Запуск:  python server.py                      # stdio (для Claude Desktop, Cursor и т.п.)
          python server.py --transport streamable-http --host 0.0.0.0 --port 8000
@@ -19,11 +19,12 @@ import difflib
 import hmac
 import json
 import os
+import re
 import sys
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, Union
 
 import httpx
 from mcp.server.fastmcp import FastMCP
@@ -37,6 +38,13 @@ from starlette.responses import JSONResponse
 
 BASE_URL = os.getenv("OZON_API_URL", "https://api-seller.ozon.ru").rstrip("/")
 MAX_CHARS = int(os.getenv("OZON_MAX_CHARS", "80000"))
+# Пути, которые Ozon отдаёт 404 не «потому что нет такого метода», а потому что он
+# недоступен на тарифе/правах аккаунта. Хранить точнее — читать тело ответа Ozon не даёт
+# ничего: он просто возвращает 404. Список расширяется по мере обнаружения.
+TARIFF_404_HINTS: dict[str, str] = {
+    "/v3/finance/transaction/totals": "Финансовые транзакции обычно недоступны при работе по НПД.",
+    "/v3/finance/transaction/list": "Финансовые транзакции обычно недоступны при работе по НПД.",
+}
 RETRY_MAX = int(os.getenv("OZON_RETRY_MAX", "3"))
 
 HERE = Path(__file__).resolve().parent
@@ -92,12 +100,24 @@ async def _call(path: str, payload: dict | None = None, method: str = "POST") ->
             body = resp.json()
         except Exception:
             body = resp.text[:500]
+        note = (" ПРОБЛЕМА В ТАРИФЕ: 403 также означает, что метод недоступен на вашем тарифе"
+                " или роли ключа — проверьте подписку и роли API-ключа в кабинете.") \
+            if resp.status_code == 403 else ""
         raise RuntimeError(
             f"HTTP {resp.status_code} от {path}. Проверьте OZON_CLIENT_ID и OZON_API_KEY "
             f"(ключ должен быть активен, у владельца ключа роль администратора и scope «API ключи» "
-            f"и «Продавец»). Ответ: {body}"
+            f"и «Продавец»).{note} Ответ: {body}"
         )
     if resp.status_code == 404:
+        if f"POST {path}" in ENDPOINTS or f"GET {path}" in ENDPOINTS:
+            extra = TARIFF_404_HINTS.get(path, "")
+            msg = (f"HTTP 404 от {path}. ПРОБЛЕМА В ТАРИФЕ: путь есть в справочнике, но Ozon отдаёт 404,"
+                   f" когда метод недоступен на вашем тарифе или правах ключа (частый пример — финансовые"
+                   f" методы при НПД). Проверьте подписку и роли API-ключа в кабинете; запрос, сервер и"
+                   f" тело тут ни при чём.")
+            if extra:
+                msg = f"{msg} Важное замечание для этого метода: {extra}"
+            raise RuntimeError(msg)
         raise RuntimeError(f"Метод {path} вернул 404. Такой путь есть в справочнике endpoints.json?")
     if resp.status_code >= 400:
         try:
@@ -115,6 +135,47 @@ def _fmt(data: Any) -> str:
     if len(out) > MAX_CHARS:
         out = out[:MAX_CHARS] + f"\n\n... [ОТВЕТ ОБРЕЗАН: {len(out)} символов, лимит {MAX_CHARS}]. Сузьте выборку или paginate."
     return out
+
+
+def _id_list(v: Any, name: str = "") -> list[int]:
+    """Приводит параметр-идентификаторы к списку int.
+
+    Принимает: int/float (одно значение), строку с запятыми/точкой с запятой/
+    пробелами, список или кортеж из int/str (строки-числа тоже ок).
+    Нужен, чтобы платформа/клиент не падали на anyOf-валидации массивов целых:
+    любое разумное представление валидируется и нормализуется здесь."""
+    if v is None or v == "":
+        return []
+    if isinstance(v, bool):
+        raise ValueError(f"{name}: ожидался список идентификаторов, получено bool")
+    if isinstance(v, (int, float)):
+        return [int(v)]
+    if isinstance(v, str):
+        parts = [p for p in re.split(r"[,;\s]+", v.strip()) if p]
+        out: list[int] = []
+        for x in parts:
+            try:
+                out.append(int(float(x)))
+            except ValueError:
+                raise ValueError(f"{name}: не могу разобрать идентификатор {x!r}") from None
+        return out
+    if isinstance(v, (list, tuple)):
+        out: list[int] = []
+        for x in v:
+            if isinstance(x, bool):
+                raise ValueError(f"{name}: элемент {x!r} не похож на идентификатор")
+            if isinstance(x, (int, float)):
+                out.append(int(x))
+            elif isinstance(x, str):
+                if x.strip():
+                    try:
+                        out.append(int(float(x.strip())))
+                    except ValueError:
+                        raise ValueError(f"{name}: не могу разобрать идентификатор {x!r}") from None
+            else:
+                raise ValueError(f"{name}: элемент {x!r} не похож на идентификатор")
+        return out
+    raise ValueError(f"{name}: ожидался список идентификаторов, получено {type(v).__name__}")
 
 
 def _dates(days: int = 30) -> tuple[str, str]:
@@ -191,39 +252,46 @@ async def seller_rating_summary() -> str:
 
 @mcp.tool()
 async def products_list(last_id: str = "", offer_ids: Optional[list[str]] = None,
-                        product_ids: Optional[list[int]] = None,
+                        product_ids: Optional[Union[int, str, list[Union[int, str]]]] = None,
                         visibility: str = "ALL") -> str:
-    """Список товаров (v3/product/list). Повторяйте вызовы с last_id из ответа, пока has_next=true."""
+    """Список товаров (v3/product/list). Повторяйте вызовы с last_id из ответа, пока has_next=true.
+    product_ids можно передавать числом, строкой с запятыми или списком — сервер сам приведёт к нужному виду."""
     body: dict[str, Any] = {"limit": 1000}
     f: dict[str, Any] = {"visibility": visibility}
     if last_id:
         body["last_id"] = last_id
     if offer_ids:
         f["offer_id"] = offer_ids
-    if product_ids:
-        f["product_id"] = product_ids
+    ids = _id_list(product_ids, "product_ids")
+    if ids:
+        f["product_id"] = ids
     body["filter"] = f
     return _fmt(await _call("/v3/product/list", body))
 
 
 @mcp.tool()
-async def product_info(product_ids: Optional[list[int]] = None, skus: Optional[list[int]] = None,
+async def product_info(product_ids: Optional[Union[int, str, list[Union[int, str]]]] = None,
+                       skus: Optional[Union[int, str, list[Union[int, str]]]] = None,
                        offer_ids: Optional[list[str]] = None) -> str:
-    """Подробная информация о товарах по их идентификаторам (v3/product/info/list)."""
+    """Подробная информация о товарах по их идентификаторам (v3/product/info/list).
+    product_ids/skus можно передавать числом, строкой с запятыми или списком — сервер сам приведёт к нужному виду."""
     body: dict[str, Any] = {}
-    if product_ids: body["product_id"] = product_ids
-    if skus: body["sku"] = skus
+    pids = _id_list(product_ids, "product_ids")
+    sks = _id_list(skus, "skus")
+    if pids: body["product_id"] = pids
+    if sks: body["sku"] = sks
     if offer_ids: body["offer_id"] = offer_ids
     return _fmt(await _call("/v3/product/info/list", body))
 
 
 @mcp.tool()
-async def product_attributes(skus: Optional[list[int]] = None,
+async def product_attributes(skus: Optional[Union[int, str, list[Union[int, str]]]] = None,
                              product_id: int = 0) -> str:
-    """Характеристики товаров (v4/product/info/attributes). Передайте skus (список SKU) или один product_id."""
+    """Характеристики товаров (v4/product/info/attributes). Передайте skus (число, строка с запятыми или список SKU) или один product_id."""
     fl: dict[str, Any] = {"limit": 1000}
-    if skus:
-        fl["filter"] = {"sku": skus}
+    sks = _id_list(skus, "skus")
+    if sks:
+        fl["filter"] = {"sku": sks}
     elif product_id:
         fl["filter"] = {"product_id": [product_id]}
     else:
@@ -235,13 +303,14 @@ async def product_attributes(skus: Optional[list[int]] = None,
 
 @mcp.tool()
 async def product_prices(offer_ids: Optional[list[str]] = None,
-                         product_ids: Optional[list[int]] = None,
+                         product_ids: Optional[Union[int, str, list[Union[int, str]]]] = None,
                          last_id: str = "") -> str:
     """Цены товаров: цена, старая цена, маркет, доступность (v5/product/info/prices).
-    Пагинация: передавайте cursor из ответа."""
+    Пагинация: передавайте cursor из ответа. product_ids — число, строка с запятыми или список."""
     f: dict[str, Any] = {"visibility": "ALL"}
     if offer_ids: f["offer_id"] = offer_ids
-    if product_ids: f["product_id"] = product_ids
+    pids = _id_list(product_ids, "product_ids")
+    if pids: f["product_id"] = pids
     body: dict[str, Any] = {"limit": 1000, "filter": f}
     if last_id:
         body["cursor"] = last_id
@@ -250,14 +319,16 @@ async def product_prices(offer_ids: Optional[list[str]] = None,
 
 @mcp.tool()
 async def product_stocks(offer_ids: Optional[list[str]] = None,
-                         product_ids: Optional[list[int]] = None,
+                         product_ids: Optional[Union[int, str, list[Union[int, str]]]] = None,
                          visibility: str = "ALL", limit: int = 1000, cursor: str = "") -> str:
     """Остатки товаров (v4/product/info/stocks): available, reserved, concealed и др.
-    Укажите offer_ids и/или product_ids. visibility: ALL/VISIBLE/INVISIBLE/EMPTY_STOCK/ARCHIVED и др.
+    Укажите offer_ids и/или product_ids. product_ids — число, строка с запятыми или список — сервер сам приведёт к нужному виду.
+    visibility: ALL/VISIBLE/INVISIBLE/EMPTY_STOCK/ARCHIVED и др.
     Пагинация: передавайте cursor из ответа, пока has_next=true."""
     f: dict[str, Any] = {"visibility": visibility}
     if offer_ids: f["offer_id"] = offer_ids
-    if product_ids: f["product_id"] = product_ids
+    pids = _id_list(product_ids, "product_ids")
+    if pids: f["product_id"] = pids
     body: dict[str, Any] = {"limit": max(1, min(limit, 1000)), "filter": f}
     if cursor:
         body["cursor"] = cursor
@@ -265,10 +336,11 @@ async def product_stocks(offer_ids: Optional[list[str]] = None,
 
 
 @mcp.tool()
-async def stocks_by_warehouse_fbo(skus: list[int]) -> str:
+async def stocks_by_warehouse_fbo(skus: Union[int, str, list[Union[int, str]]]) -> str:
     """Остатки FBO по складам Ozon для SKU (v1/product/info/stocks-by-warehouse/fbo).
+    skus — число, строка с запятыми или список — сервер сам приведёт к нужному виду.
     Пагинация: передавайте cursor из ответа."""
-    return _fmt(await _call("/v1/product/info/stocks-by-warehouse/fbo", {"limit": 1000, "skus": skus}))
+    return _fmt(await _call("/v1/product/info/stocks-by-warehouse/fbo", {"limit": 1000, "skus": _id_list(skus, "skus")}))
 
 
 @mcp.tool()
@@ -365,7 +437,9 @@ async def posting_info(posting_number: str) -> str:
 
 @mcp.tool()
 async def finance_totals(days: int = 7) -> str:
-    """Суммы транзакций за последние N дней (v3/finance/transaction/totals): продажи, комиссии, услуги."""
+    """Суммы транзакций за последние N дней (v3/finance/transaction/totals): продажи, комиссии, услуги.
+    Внимание: при НПД Ozon отвечает 404 — метод недоступен на тарифе (ПРОБЛЕМА В ТАРИФЕ, не баг сервера).
+    Замена: finance_balance + отчёт о реализации в кабинете."""
     since, to = _dates(days)
     return _fmt(await _call("/v3/finance/transaction/totals",
                             {"date": {"from": since, "to": to}}))
