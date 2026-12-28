@@ -1,0 +1,216 @@
+# MCP-сервер Ozon Seller API
+
+MCP-сервер (Model Context Protocol) для Ozon Seller API. Позволяет подключить аккаунт продавца Ozon
+к Claude, Cursor, GPT-подобным агентам и любому MCP-клиенту.
+
+## Возможности
+
+**Безопасные (read-only):**
+- `seller_info` — кабинет продавца; `seller_rating_summary` — рейтинги продавца
+- `products_list`, `product_info`, `product_attributes` — товары и характеристики
+- `product_prices`, `product_stocks`, `stocks_by_warehouse_fbo` — цены и остатки (в т.ч. по складам FBO)
+- `fbo_postings_list`, `fbs_postings_list`, `posting_info` — отправления
+- `finance_totals`, `finance_transactions`, `finance_balance` — транзакции и баланс
+- `analytics_data`, `stocks_analytics` — аналитика продаж и остатков
+- `returns_list`, `reviews_list` — возвраты и отзывы
+- `warehouse_list`, `cluster_list` — склады и кластеры
+- `supply_orders_list`, `supply_order_details`, `supply_draft_info` — заявки на поставку
+- `actions_list`, `seller_actions_list` — акции
+- `chats_list`, `chat_history` — чаты с покупателями
+- `category_tree`, `category_attributes` — категории и их характеристики
+- `find_endpoint` — поиск нужного метода API по ключевому слову
+
+**Изменяют данные (перед вызовом просите подтверждение):**
+- `update_stocks` — обновить остатки
+- `update_prices` — обновить цены
+- `fbs_ship` — собрать отправления FBS
+- `supply_draft_create` — создать черновик заявки на поставку
+
+**Универсальный:**
+- `ozon_api_call` — вызов любого из 498 методов API (из спецификации docs.ozon.ru/api/seller).
+
+## Получение ключей
+
+1. В личном кабинете Ozon: **Настройки → API-ключи → Создать ключ**.
+2. Роль владельца ключа — администратор. Scopes: **API ключи**, **Продавец**.
+3. Клиентский ID (Client-Id) — число на странице ключей.
+
+## Запуск через Docker
+
+### Вариант 1: stdio (локальный клиент, Claude Desktop, Cursor)
+
+```bash
+git-файлы уже распакованы в каталог ozon-seller-mcp/
+
+docker build -t ozon-seller-mcp ozon-seller-mcp/
+
+docker run --rm -i \
+  -e OZON_CLIENT_ID=123456 \
+  -e OZON_API_KEY=ваш_ключ \
+  ozon-seller-mcp
+```
+
+Конфиг Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "ozon": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i",
+               "-e", "OZON_CLIENT_ID=123456",
+               "-e", "OZON_API_KEY=ваш_ключ",
+               "ozon-seller-mcp"]
+    }
+  }
+}
+```
+
+Для Cursor аналогично — тип подключения `command`.
+
+### Вариант 2: HTTP-сервер (docker compose, удалённые клиенты)
+
+Если контейнер работает за Traefik, указания порта в `EXPOSE` достаточно для автодетекта.
+Можно задать и явно, добавив к сервису label (имя сервиса = имя роутера):
+
+```yaml
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.index.rule=Host(`mcp.example.com`)"
+      - "traefik.http.services.index.loadbalancer.server.port=8000"
+```
+
+
+```bash
+cp .env.example .env       # заполните OZON_CLIENT_ID и OZON_API_KEY
+docker compose up -d --build
+```
+
+Сервер слушает `http://localhost:8000/mcp` (Streamable HTTP).
+
+Конфиг MCP-клиента:
+
+```json
+{
+  "mcpServers": {
+    "ozon": {
+      "type": "http",
+      "url": "http://localhost:8000/mcp",
+      "headers": { "Authorization": "Bearer ваш_MCP_API_KEY" }
+    }
+  }
+}
+```
+
+Логи: `docker compose logs -f`.
+
+## Публикация docker-образа
+
+Локальный образ `antonmarin/ozon-seller-mcp:latest`, собранный `make build`, живёт только на вашей машине.
+
+**Вариант 1 — Docker Hub:**
+
+```bash
+docker login
+docker tag antonmarin/ozon-seller-mcp:latest antonmarin/ozon-seller-mcp:1.0.0
+docker push ваш_логин/ozon-seller-mcp:1.0.0
+```
+
+На сервере: `docker compose pull && docker compose up -d`.
+
+**Вариант 2 — GitHub Container Registry (ghcr.io):**
+
+```bash
+# нужен PAT с правом write:packages (https://github.com/settings/tokens)
+docker login ghcr.io -u <user> -p <PAT>
+docker tag antonmarin/ozon-seller-mcp:latest ghcr.io/antonmarin/ozon-seller-mcp:1.0.0
+docker push ghcr.io/antonmarin/ozon-seller-mcp:1.0.0
+```
+
+**Вариант 3 — без реестра:**
+
+```bash
+docker save antonmarin/ozon-seller-mcp:latest -o ozon-mcp-image.tar
+# перенести tar на сервер (scp и т.п.), затем:
+docker load -i ozon-mcp-image.tar
+```
+
+**Публикация наружу:** uvicorn отдаёт plain HTTP — терминацию TLS доверьте
+reverse-прокси (caddy: пара строк конфига с автоматическим Let's Encrypt, или nginx + certbot).
+После этого адрес вида `https://mcp.<ваш-домен>/mcp` подключается в Алисе как MCP-плагин
+с заголовком `Authorization: Bearer <MCP_API_KEY>`.
+
+## Makefile
+
+В каталоге есть Makefile: `make help` покажет список команд с описаниями.
+Он автоматически подключает `.env` (создайте его: `cp .env.example .env`).
+
+Основные таргеты:
+
+| Таргет | Что делает |
+|---|---|
+| `make build` | собрать образ `antonmarin/ozon-seller-mcp:latest` |
+| `make run` | stdio-режим для Claude Desktop / Cursor |
+| `make check` | проверить ключи и связь с Ozon (`--check`) |
+| `make verify` | smoke-тест запущенного HTTP-сервера (401 без токена / 200 с токеном) |
+| `make token` | сгенерировать `MCP_API_KEY` |
+| `make publish` | залогиниться в реестр из `.env` (`DOCKER_REPO_*`) и запушить образ |
+| `make inspector` | открыть MCP Inspector для интерактивной проверки |
+
+## Проверка работоспособности
+
+Перед проверками: `cp .env.example .env`, заполните `OZON_CLIENT_ID` и `OZON_API_KEY`;
+для HTTP-режима добавьте `MCP_API_KEY` (`make token` сгенерирует).
+
+**1. Ключи и связь с Ozon (реальный вызов API):**
+
+```bash
+make check
+```
+
+Успех: печатает данные кабинета и строку «Ключи и связь в порядке».
+
+**2. Запуск и smoke-тест MCP-сервера:**
+
+```bash
+docker compose up          # терминал 1 (foreground, логи видны сразу)
+make verify                # терминал 2 (нужен curl)
+```
+
+Проверка ожидает, что сервер слушает порт из `PORT` (по умолчанию 8000).
+
+Ожидаемый вывод: `без токена: 401`, `с токеном: 200`, `OK`. Полные curl-команды можно
+посмотреть командой `make -n verify` и запустить вручную.
+
+Healthcheck контейнера в `docker-compose.yml` сам шлёт initialize-запрос на `/mcp`
+с Bearer-токеном из окружения — ошибок 401 в логах от него не будет.
+
+**3. MCP Inspector (графический тест всех инструментов):**
+
+```bash
+make inspector
+```
+
+В интерфейсе: Transport = Streamable HTTP, URL = `http://localhost:8000/mcp`,
+Header: `Authorization = Bearer <MCP_API_KEY>` → Connect → Tools.
+
+**4. Быстрый тест из клиента:** попросите агента вызвать `seller_info` — если вернулись
+данные кабинета, связка работает целиком (клиент → MCP-сервер → Ozon).
+
+## Переменные окружения
+
+| Переменная | По умолчанию | Описание |
+|---|---|---|
+| `OZON_CLIENT_ID` | — | идентификатор клиента (обязателен) |
+| `OZON_API_KEY` | — | API-ключ (обязателен) |
+| `OZON_API_URL` | `https://api-seller.ozon.ru` | базовый URL |
+| `OZON_MAX_CHARS` | `80000` | максимальный размер ответа инструмента в символах |
+| `OZON_RETRY_MAX` | `3` | число повторов при HTTP 429 |
+| `MCP_API_KEY` | — | Bearer-токен доступа к HTTP-эндпоинту (обязателен для streamable-http/sse) |
+
+## Важно
+
+- Ключи храните в `.env` и не коммитьте — `.env` уже в `.gitignore`.
+- Ставить реальные остатки/цены/собирать отправления может только изменяющий инструмент —
+  перепроверяйте параметры, прежде чем подтвердить вызов.
+- API ограничивает частоту запросов; при HTTP 429 сервер повторяет запрос сам.

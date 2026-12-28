@@ -1,0 +1,3488 @@
+[
+ {
+  "method": "GET",
+  "path": "/v1/actions",
+  "tag": "Promos",
+  "summary": "Список акций",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/actions/auto-add/products/candidates",
+  "tag": "PromosBeta",
+  "summary": "Получить список доступных товаров для автодобавления в акцию",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/actions/auto-add/products/delete",
+  "tag": "PromosBeta",
+  "summary": "Удалить товары из автодобавления в акцию",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/actions/auto-add/products/list",
+  "tag": "PromosBeta",
+  "summary": "Получить список товаров из автодобавления в акцию",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/actions/auto-add/products/update",
+  "tag": "PromosBeta",
+  "summary": "Добавить или обновить товары в автодобавлении в акцию",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/actions/candidates",
+  "tag": "Promos",
+  "summary": "Список доступных для акции товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/actions/discounts-task/approve",
+  "tag": "Promos",
+  "summary": "Согласовать заявку на скидку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/actions/discounts-task/decline",
+  "tag": "Promos",
+  "summary": "Отклонить заявку на скидку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/actions/discounts-task/list",
+  "tag": "Promos",
+  "summary": "Список заявок на скидку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/actions/products",
+  "tag": "Promos",
+  "summary": "Список участвующих в акции товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/actions/products/activate",
+  "tag": "Promos",
+  "summary": "Добавить товар в акцию",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/actions/products/deactivate",
+  "tag": "Promos",
+  "summary": "Удалить товары из акции",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/actions/products/update",
+  "tag": "Promos",
+  "summary": "Добавить или обновить товар в акции",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/analytics/category/comparison",
+  "tag": "BetaMethod",
+  "summary": "Получить информацию о сравнении категорий",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/analytics/data",
+  "tag": "Premium",
+  "summary": "Данные аналитики",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/analytics/decommissioned-goods",
+  "tag": "BetaMethod",
+  "summary": "Получить отчёт о списанных товарах",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/analytics/local-sale/clusters-items/info",
+  "tag": "BetaMethod",
+  "summary": "Получить информацию о локальности продаж по кластерам",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/analytics/local-sale/items-clusters/info",
+  "tag": "BetaMethod",
+  "summary": "Получить информацию о локальности продаж товара по кластерам",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/analytics/local-sale/total",
+  "tag": "BetaMethod",
+  "summary": "Получить общую информацию о локальности продаж",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/analytics/manage/stocks",
+  "tag": "BetaMethod",
+  "summary": "Управление остатками",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/analytics/product-queries",
+  "tag": "Premium",
+  "summary": "Получить информацию о запросах моих товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/analytics/product-queries/details",
+  "tag": "Premium",
+  "summary": "Получить детализацию запросов по товару",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/analytics/stocks",
+  "tag": "AnalyticsAPI",
+  "summary": "Получить аналитику по остаткам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/analytics/turnover/stocks",
+  "tag": "AnalyticsAPI",
+  "summary": "Оборачиваемость товара",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/assembly/carriage/posting/list",
+  "tag": "DeliveryFBS",
+  "summary": "Получить список отправлений в отгрузке",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/assembly/carriage/product/list",
+  "tag": "DeliveryFBS",
+  "summary": "Получить список товаров в отгрузке",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/assembly/fbs/posting/list",
+  "tag": "DeliveryFBS",
+  "summary": "Получить список отправлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/assembly/fbs/product/list",
+  "tag": "DeliveryFBS",
+  "summary": "Получить список товаров в отправлениях",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/barcode/add",
+  "tag": "BarcodeAPI",
+  "summary": "Привязать штрихкод к товару",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/barcode/delete",
+  "tag": "BarcodeAPI",
+  "summary": "Отвязать штрихкод от товара",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/barcode/generate",
+  "tag": "BarcodeAPI",
+  "summary": "Создать штрихкод для товара",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/brand/company-certification/list",
+  "tag": "BrandAPI",
+  "summary": "Список сертифицируемых брендов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cancel-reason/list",
+  "tag": "CancelReasonAPI",
+  "summary": "Причины отмены отправлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cancel-reason/list-by-order",
+  "tag": "CancelReasonAPI",
+  "summary": "Причины отмены заказа",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cancel-reason/list-by-posting",
+  "tag": "CancelReasonAPI",
+  "summary": "Причины отмены отправления",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes-label/create",
+  "tag": "FboSupplyRequest",
+  "summary": "Сгенерировать этикетки для грузомест",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes-label/get",
+  "tag": "FboSupplyRequest",
+  "summary": "Получить идентификатор этикетки для грузомест",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/create",
+  "tag": "FboSupplyRequest",
+  "summary": "Установка грузомест",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/delete",
+  "tag": "FboSupplyRequest",
+  "summary": "Удалить грузоместо в заявке на поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/delete/status",
+  "tag": "FboSupplyRequest",
+  "summary": "Информация о статусе удаления грузоместа",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/get",
+  "tag": "FboSupplyRequest",
+  "summary": "Получить информацию о грузоместах",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/label/transport-by-order/create",
+  "tag": "FBOTransport",
+  "summary": "Сгенерировать этикетки для транспортных грузомест по идентификатору поставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/label/transport-by-order/status",
+  "tag": "FBOTransport",
+  "summary": "Получить статус генерации этикеток для транспортных грузомест по идентификатору поставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/label/transport/create",
+  "tag": "FBOTransport",
+  "summary": "Сгенерировать этикетки транспортных грузомест по идентификатору грузоместа",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/label/transport/status",
+  "tag": "FBOTransport",
+  "summary": "Получить статус генерации этикеток транспортных грузомест по идентификатору грузоместа",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/rules/get",
+  "tag": "FboSupplyRequest",
+  "summary": "Чек-лист по установке грузомест FBO",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/supplies/get",
+  "tag": "FBOTransport",
+  "summary": "Получить информацию о грузоместах в поставках",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/transport/activate",
+  "tag": "FBOTransport",
+  "summary": "Включить или отключить транспортные грузоместа в поставке",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/transport/activate/status",
+  "tag": "FBOTransport",
+  "summary": "Получить статус включения или отключения транспортных грузомест",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/transport/bind",
+  "tag": "FBOTransport",
+  "summary": "Связать или отвязать грузоместа и транспортные грузоместа",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/transport/bind/status",
+  "tag": "FBOTransport",
+  "summary": "Получить статус связывания или отвязывания грузомест и транспортных грузомест",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/transport/create",
+  "tag": "FBOTransport",
+  "summary": "Создать транспортное грузоместо",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cargoes/transport/create/status",
+  "tag": "FBOTransport",
+  "summary": "Получить статус создания транспортного грузоместа",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/act-discrepancy/pdf",
+  "tag": "DeliveryFBS",
+  "summary": "Получить акт о расхождениях по отгрузке FBS",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/approve",
+  "tag": "DeliveryFBS",
+  "summary": "Подтверждение отгрузки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/cancel",
+  "tag": "DeliveryFBS",
+  "summary": "Удаление отгрузки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/container/approve",
+  "tag": "CarriageAPI",
+  "summary": "Подтвердить состав грузоместа",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/container/cancel",
+  "tag": "CarriageAPI",
+  "summary": "Отменить грузоместо",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/container/create",
+  "tag": "CarriageAPI",
+  "summary": "Создать грузоместо",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/container/document/get",
+  "tag": "CarriageAPI",
+  "summary": "Получить документы по грузоместам — ТрН и лист отгрузки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/container/fill",
+  "tag": "CarriageAPI",
+  "summary": "Наполнить грузоместо отправлениями",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/container/get",
+  "tag": "CarriageAPI",
+  "summary": "Получить информацию о грузоместах",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/container/label/get",
+  "tag": "CarriageAPI",
+  "summary": "Получить этикетку по грузоместам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/container/list",
+  "tag": "CarriageAPI",
+  "summary": "Получить список грузомест",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/container/place-into",
+  "tag": "CarriageAPI",
+  "summary": "Разместить коробки на палете",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/container/remove-from",
+  "tag": "CarriageAPI",
+  "summary": "Убрать коробки с палеты",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/container/remove-postings",
+  "tag": "CarriageAPI",
+  "summary": "Убрать отправления из грузоместа",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/container/status/get",
+  "tag": "CarriageAPI",
+  "summary": "Получить статус грузомест FBS",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/container/task/info",
+  "tag": "CarriageAPI",
+  "summary": "Получить статус задачи грузового места",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/courier-contact/get",
+  "tag": "DeliveryFBS",
+  "summary": "Получить контактные данные продавца для курьера",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/courier-contact/set",
+  "tag": "DeliveryFBS",
+  "summary": "Добавить или обновить контактные данные продавца для курьера",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/create",
+  "tag": "DeliveryFBS",
+  "summary": "Создание отгрузки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/delivery/list",
+  "tag": "DeliveryFBS",
+  "summary": "Список методов доставки и отгрузок",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/ettn/status",
+  "tag": "DeliveryFBS",
+  "summary": "Получить статус проверки электронной ТТН на прослеживаемой перевозке FBS",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/get",
+  "tag": "DeliveryFBS",
+  "summary": "Информация о перевозке",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/pass/create",
+  "tag": "Pass",
+  "summary": "Создать пропуск",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/pass/delete",
+  "tag": "Pass",
+  "summary": "Удалить пропуск",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/pass/update",
+  "tag": "Pass",
+  "summary": "Обновить пропуск",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/carriage/set-postings",
+  "tag": "DeliveryFBS",
+  "summary": "Изменение состава отгрузки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/chat/send/file",
+  "tag": "ChatAPI",
+  "summary": "Отправить файл",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/chat/send/message",
+  "tag": "Premium",
+  "summary": "Отправить сообщение",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/chat/start",
+  "tag": "Premium",
+  "summary": "Создать новый чат",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/cluster/list",
+  "tag": "FboSupplyRequest",
+  "summary": "Информация о кластерах и их складах",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/delivery-method/list",
+  "tag": "WarehouseAPI",
+  "summary": "Список методов доставки склада",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/delivery-method/return/settings/get",
+  "tag": "WarehouseAPI",
+  "summary": "Получить информацию по возвратным настройкам rFBS и rFBS Express",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/delivery/check",
+  "tag": "DeliveryAPI",
+  "summary": "Проверить необходимость указания электронной почты покупателя",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/delivery/map",
+  "tag": "DeliveryAPI",
+  "summary": "Отрисовать точки на карте",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/delivery/point/info",
+  "tag": "DeliveryAPI",
+  "summary": "Получить информацию о точке самовывоза",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/delivery/point/list",
+  "tag": "DeliveryAPI",
+  "summary": "Получить список точек самовывоза",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/description-category/attribute",
+  "tag": "CategoryAPI",
+  "summary": "Список характеристик категории",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/description-category/attribute/values",
+  "tag": "CategoryAPI",
+  "summary": "Справочник значений характеристики",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/description-category/attribute/values/search",
+  "tag": "CategoryAPI",
+  "summary": "Поиск по справочным значениям характеристики",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/description-category/dependent-attributes",
+  "tag": "BetaMethod",
+  "summary": "Получить зависимые характеристики",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/description-category/dependent-attributes/values",
+  "tag": "BetaMethod",
+  "summary": "Получить возможные значения дочерней характеристики",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/description-category/tree",
+  "tag": "CategoryAPI",
+  "summary": "Дерево категорий и типов товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/draft/crossdock/create",
+  "tag": "FboSupplyRequest",
+  "summary": "Создать черновик заявки на поставку кросс-докингом",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/draft/direct/create",
+  "tag": "FboSupplyRequest",
+  "summary": "Создать черновик заявки на прямую поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/draft/multi-cluster/create",
+  "tag": "FboSupplyRequest",
+  "summary": "Создать черновик заявки на поставку для нескольких кластеров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/act-from/create",
+  "tag": "DeliveryFBP",
+  "summary": "Сгенерировать акт приёмки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/act-from/get",
+  "tag": "DeliveryFBP",
+  "summary": "Получить статус генерации акта приёмки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/act-to/create",
+  "tag": "DeliveryFBP",
+  "summary": "Сгенерировать транспортную накладную",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/act-to/get",
+  "tag": "DeliveryFBP",
+  "summary": "Получить статус генерации транспортной накладной",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/archive/get",
+  "tag": "DeliveryFBP",
+  "summary": "Получить информацию о завершённой поставке",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/archive/list",
+  "tag": "DeliveryFBP",
+  "summary": "Получить список завершённых поставок",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/direct/create",
+  "tag": "DraftDirectFBP",
+  "summary": "Создать черновик заявки на поставку без указания способа доставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/direct/delete",
+  "tag": "DraftDirectFBP",
+  "summary": "Удалить черновик заявки на поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/direct/product/validate",
+  "tag": "DraftDirectFBP",
+  "summary": "Проверить список товаров для склада партнёра",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/direct/registrate",
+  "tag": "DraftDirectFBP",
+  "summary": "Перевести черновик в действующую поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/direct/seller-dlv/create",
+  "tag": "DraftDirectFBP",
+  "summary": "Создать черновик с доставкой силами продавца",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/direct/seller-dlv/edit",
+  "tag": "DraftDirectFBP",
+  "summary": "Обновить информацию о доставке силами продавца в черновике",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/direct/timeslot/edit",
+  "tag": "DraftDirectFBP",
+  "summary": "Отредактировать таймслот в черновике",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/direct/timeslot/get",
+  "tag": "DraftDirectFBP",
+  "summary": "Получить список таймслотов для прямой поставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/direct/tpl-dlv/create",
+  "tag": "DraftDirectFBP",
+  "summary": "Создать черновик заявки на доставку сторонней транспортной компанией",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/direct/tpl-dlv/edit",
+  "tag": "DraftDirectFBP",
+  "summary": "Редактировать черновик поставки со способом доставки сторонней транспортной компанией",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/drop-off/create",
+  "tag": "DraftDropOffFBP",
+  "summary": "Создать черновик для доставки в drop-off пункт",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/drop-off/delete",
+  "tag": "DraftDropOffFBP",
+  "summary": "Удалить черновик для доставки в drop-off пункт",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/drop-off/dlv/edit",
+  "tag": "DraftDropOffFBP",
+  "summary": "Отредактировать детали доставки для drop-off черновика",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/drop-off/point/list",
+  "tag": "DraftDropOffFBP",
+  "summary": "Получить список drop-off пунктов в провинции",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/drop-off/point/timetable",
+  "tag": "DraftDropOffFBP",
+  "summary": "Получить расписание работы drop-off пункта",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/drop-off/product/validate",
+  "tag": "DraftDropOffFBP",
+  "summary": "Проверить список товаров, которые склад партнёра может принять",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/drop-off/province/list",
+  "tag": "DraftDropOffFBP",
+  "summary": "Получить список провинций",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/drop-off/registrate",
+  "tag": "DraftDropOffFBP",
+  "summary": "Перевести черновик в действующую поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/get",
+  "tag": "DeliveryFBPDraft",
+  "summary": "Получить информацию о черновике поставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/list",
+  "tag": "DeliveryFBPDraft",
+  "summary": "Список черновиков поставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/pick-up/create",
+  "tag": "DraftPickupFBP",
+  "summary": "Создать черновик заявки на pick-up поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/pick-up/delete",
+  "tag": "DraftPickupFBP",
+  "summary": "Отменить черновик заявки на pick-up поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/pick-up/dlv/edit",
+  "tag": "DraftPickupFBP",
+  "summary": "Изменить черновик заявки на pick-up поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/pick-up/product/validate",
+  "tag": "DraftPickupFBP",
+  "summary": "Провалидировать список товаров для pick-up поставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/draft/pick-up/registrate",
+  "tag": "DraftPickupFBP",
+  "summary": "Перевести черновик в действующую поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/label/create",
+  "tag": "DeliveryFBP",
+  "summary": "Создать задание на генерацию этикеток",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/label/get",
+  "tag": "DeliveryFBP",
+  "summary": "Получить статус задания на генерацию этикеток",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/order/direct/cancel",
+  "tag": "OrderDirectFBP",
+  "summary": "Отменить поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/order/direct/seller-dlv/edit",
+  "tag": "OrderDirectFBP",
+  "summary": "Обновить информацию о доставке силами продавца",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/order/direct/timeslot/edit",
+  "tag": "OrderDirectFBP",
+  "summary": "Отредактировать таймслот в заявке на поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/order/direct/timeslot/list",
+  "tag": "OrderDirectFBP",
+  "summary": "Получить список таймслотов для поставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/order/direct/tpl-dlv/edit",
+  "tag": "OrderDirectFBP",
+  "summary": "Обновить информацию о доставке сторонней транспортной компанией",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/order/drop-off/cancel",
+  "tag": "OrderDropOffFBP",
+  "summary": "Отменить поставку drop-off",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/order/drop-off/dlv/edit",
+  "tag": "OrderDropOffFBP",
+  "summary": "Отредактировать информацию о поставке на drop-off пункт",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/order/drop-off/timetable",
+  "tag": "OrderDropOffFBP",
+  "summary": "Получить график работы drop-off пункта",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/order/get",
+  "tag": "DeliveryFBP",
+  "summary": "Получить информацию о конкретной поставке",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/order/list",
+  "tag": "DeliveryFBP",
+  "summary": "Получить список поставок",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/order/pick-up/cancel",
+  "tag": "OrderPickupFBP",
+  "summary": "Отменить pick-up поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/order/pick-up/dlv/edit",
+  "tag": "OrderPickupFBP",
+  "summary": "Изменить данные о точке забора",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbp/warehouse/list",
+  "tag": "DeliveryFBPDraft",
+  "summary": "Получить список партнёрских складов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/fbs/posting/product/exemplar/update",
+  "tag": "FBS&rFBSMarks",
+  "summary": "Обновить данные экземпляров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/finance/accrual/by-day",
+  "tag": "BetaMethod",
+  "summary": "Получить начисления за день",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/finance/accrual/postings",
+  "tag": "BetaMethod",
+  "summary": "Получить начисления по отправлениям",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/finance/accrual/types",
+  "tag": "BetaMethod",
+  "summary": "Получить справочник начислений",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/finance/balance",
+  "tag": "ReportAPI",
+  "summary": "Получить отчёт о балансе",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/finance/cash-flow-statement/list",
+  "tag": "ReportAPI",
+  "summary": "Финансовый отчёт",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/finance/compensation",
+  "tag": "FinanceAPI",
+  "summary": "Отчёт о компенсациях",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/finance/decompensation",
+  "tag": "FinanceAPI",
+  "summary": "Отчёт о декомпенсациях",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/finance/document-b2b-sales",
+  "tag": "FinanceAPI",
+  "summary": "Реестр продаж юридическим лицам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/finance/document-b2b-sales/json",
+  "tag": "FinanceAPI",
+  "summary": "Реестр продаж юридическим лицам в JSON-формате",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/finance/mutual-settlement",
+  "tag": "FinanceAPI",
+  "summary": "Отчёт о взаиморасчётах",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/finance/products/buyout",
+  "tag": "FinanceAPI",
+  "summary": "Отчёт о выкупленных товарах",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/finance/realization/by-day",
+  "tag": "Premium",
+  "summary": "Отчёт о реализации товаров за день",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/finance/realization/posting",
+  "tag": "FinanceAPI",
+  "summary": "Позаказный отчёт о реализации товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/invoice/delete",
+  "tag": "SupplierAPI",
+  "summary": "Удалить ссылку на счёт-фактуру",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/invoice/file/upload",
+  "tag": "SupplierAPI",
+  "summary": "Загрузка счёта-фактуры",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/notification/check",
+  "tag": "Notification",
+  "summary": "Проверить URL-адрес для уведомлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/notification/delete",
+  "tag": "Notification",
+  "summary": "Удалить URL-адрес для уведомлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/notification/enable",
+  "tag": "Notification",
+  "summary": "Включить или выключить уведомления на URL-адрес",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/notification/list",
+  "tag": "Notification",
+  "summary": "Получить информацию по подключённым URL-адресам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/notification/push-type/list",
+  "tag": "Notification",
+  "summary": "Получить типы пуш-уведомлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/notification/set",
+  "tag": "Notification",
+  "summary": "Подключить URL-адрес для уведомлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/notification/update",
+  "tag": "Notification",
+  "summary": "Изменить URL-адрес для уведомлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/order/cancel",
+  "tag": "OrderAPI",
+  "summary": "Отменить заказ",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/order/cancel/check",
+  "tag": "OrderAPI",
+  "summary": "Проверить возможность отмены заказа",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/order/cancel/status",
+  "tag": "OrderAPI",
+  "summary": "Получить статус отмены заказа",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/order/code/get",
+  "tag": "OrderAPI",
+  "summary": "Получить код выдачи заказа",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/pass/list",
+  "tag": "Pass",
+  "summary": "Список пропусков",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/polygon/bind",
+  "tag": "PolygonAPI",
+  "summary": "Свяжите метод доставки с полигоном доставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/polygon/create",
+  "tag": "PolygonAPI",
+  "summary": "Создайте полигон доставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/polygon/delete",
+  "tag": "PolygonAPI",
+  "summary": "Удалить полигон из области доставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/polygon/list",
+  "tag": "PolygonAPI",
+  "summary": "Получить список установленных полигонов на метод доставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/polygon/time/coordinates/update",
+  "tag": "PolygonAPI",
+  "summary": "Обновить координаты полигона доставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/polygon/time/set",
+  "tag": "PolygonAPI",
+  "summary": "Установить новое время доставки в полигоне",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/cancel",
+  "tag": "FboPostingAPI",
+  "summary": "Отменить отправление из заказа",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/cancel/status",
+  "tag": "FboPostingAPI",
+  "summary": "Проверить статус отмены отправления",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/carriage-available/list",
+  "tag": "DeliveryFBS",
+  "summary": "Список доступных перевозок",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/cutoff/set",
+  "tag": "DeliveryrFBS",
+  "summary": "Уточнить дату отгрузки отправления",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/digital/codes/upload",
+  "tag": "Digital",
+  "summary": "Загрузить коды цифровых товаров для отправления",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/digital/list",
+  "tag": "Digital",
+  "summary": "Получить список отправлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/fbo/cancel-reason/list",
+  "tag": "FBO",
+  "summary": "Причины отмены отправлений по схеме FBO",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/fbp/get",
+  "tag": "BetaMethod",
+  "summary": "Получить информацию об отправлении по идентификатору",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/fbp/list",
+  "tag": "DeliveryFBP",
+  "summary": "Получить список отправлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/fbs/cancel-reason",
+  "tag": "FBS",
+  "summary": "Причины отмены отправления",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/fbs/package-label/create",
+  "tag": "FBS",
+  "summary": "Создать задание на выгрузку этикеток",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/fbs/package-label/get",
+  "tag": "FBS",
+  "summary": "Получить файл с этикетками",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/fbs/pick-up-code/verify",
+  "tag": "FBS",
+  "summary": "Проверить код курьера",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/fbs/product/traceable/attribute",
+  "tag": "DeliveryFBS",
+  "summary": "Получить список незаполненных атрибутов для прослеживаемых товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/fbs/restrictions",
+  "tag": "FBS",
+  "summary": "Получить ограничения пункта приёма",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/fbs/split",
+  "tag": "DeliveryFBS",
+  "summary": "Разделить заказ на отправления без сборки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/fbs/timeslot/change-restrictions",
+  "tag": "DeliveryrFBS",
+  "summary": "Доступные даты для переноса доставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/fbs/timeslot/set",
+  "tag": "DeliveryrFBS",
+  "summary": "Перенести дату доставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/fbs/traceable/split",
+  "tag": "DeliveryFBS",
+  "summary": "Разделить отправление с прослеживаемыми товарами",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/global/etgb",
+  "tag": "FBS",
+  "summary": "Таможенные декларации ETGB",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/marks",
+  "tag": "FboPostingAPI",
+  "summary": "Получить маркировки экземпляров из отправления",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/posting/unpaid-legal/product/list",
+  "tag": "FBS",
+  "summary": "Список неоплаченных товаров, заказанных юридическими лицами",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/pricing-strategy/competitors/list",
+  "tag": "PricingStrategyAPI",
+  "summary": "Список конкурентов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/pricing-strategy/create",
+  "tag": "PricingStrategyAPI",
+  "summary": "Создать стратегию",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/pricing-strategy/delete",
+  "tag": "PricingStrategyAPI",
+  "summary": "Удалить стратегию",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/pricing-strategy/info",
+  "tag": "PricingStrategyAPI",
+  "summary": "Информация о стратегии",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/pricing-strategy/list",
+  "tag": "PricingStrategyAPI",
+  "summary": "Список стратегий",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/pricing-strategy/product/info",
+  "tag": "PricingStrategyAPI",
+  "summary": "Цена товара у конкурента",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/pricing-strategy/products/add",
+  "tag": "PricingStrategyAPI",
+  "summary": "Добавить товары в стратегию",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/pricing-strategy/products/delete",
+  "tag": "PricingStrategyAPI",
+  "summary": "Удалить товары из стратегии",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/pricing-strategy/products/list",
+  "tag": "PricingStrategyAPI",
+  "summary": "Список товаров в стратегии",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/pricing-strategy/status",
+  "tag": "PricingStrategyAPI",
+  "summary": "Изменить статус стратегии",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/pricing-strategy/strategy-ids-by-product-ids",
+  "tag": "PricingStrategyAPI",
+  "summary": "Список идентификаторов стратегий",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/pricing-strategy/update",
+  "tag": "PricingStrategyAPI",
+  "summary": "Обновить стратегию",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/action/timer/status",
+  "tag": "Prices&StocksAPI",
+  "summary": "Получить статус установленного таймера",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/action/timer/update",
+  "tag": "Prices&StocksAPI",
+  "summary": "Обновить таймер актуальности ограничений для акций и стратегий",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/archive",
+  "tag": "ProductAPI",
+  "summary": "Перенести товар в архив",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/attributes/update",
+  "tag": "ProductAPI",
+  "summary": "Обновить характеристики товара",
+  "beta": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/product/certificate/accordance-types",
+  "tag": "CertificationAPI",
+  "summary": "Список типов соответствия требованиям (версия 1)",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/certificate/bind",
+  "tag": "CertificationAPI",
+  "summary": "Привязать сертификат к товару",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/certificate/create",
+  "tag": "CertificationAPI",
+  "summary": "Добавить сертификаты для товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/certificate/delete",
+  "tag": "CertificationAPI",
+  "summary": "Удалить сертификат",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/certificate/info",
+  "tag": "CertificationAPI",
+  "summary": "Информация о сертификате",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/certificate/list",
+  "tag": "CertificationAPI",
+  "summary": "Список сертификатов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/certificate/product_status/list",
+  "tag": "CertificationAPI",
+  "summary": "Список возможных статусов товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/certificate/products/list",
+  "tag": "CertificationAPI",
+  "summary": "Список товаров, привязанных к сертификату",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/certificate/rejection_reasons/list",
+  "tag": "CertificationAPI",
+  "summary": "Возможные причины отклонения сертификата",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/certificate/status/list",
+  "tag": "CertificationAPI",
+  "summary": "Возможные статусы сертификатов",
+  "beta": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/product/certificate/types",
+  "tag": "CertificationAPI",
+  "summary": "Справочник типов документов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/certificate/unbind",
+  "tag": "CertificationAPI",
+  "summary": "Отвязать товар от сертификата",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/certification/list",
+  "tag": "CertificationAPI",
+  "summary": "Список сертифицируемых категорий",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/digital/stocks/import",
+  "tag": "Digital",
+  "summary": "Обновить количество цифровых товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/import-by-sku",
+  "tag": "ProductAPI",
+  "summary": "Создать товар по SKU",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/import/info",
+  "tag": "ProductAPI",
+  "summary": "Узнать статус добавления или обновления товара",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/import/prices",
+  "tag": "Prices&StocksAPI",
+  "summary": "Обновить цену",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/info/description",
+  "tag": "ProductAPI",
+  "summary": "Получить описание товара",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/info/discounted",
+  "tag": "Prices&StocksAPI",
+  "summary": "Узнать информацию об уценке и основном товаре по SKU уценённого товара",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/info/stocks-by-warehouse/fbo",
+  "tag": "Prices&StocksAPI",
+  "summary": "Получить информацию об остатках на складах FBO",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/info/stocks-by-warehouse/fbs",
+  "tag": "Prices&StocksAPI",
+  "summary": "Информация об остатках на складах продавца (FBS и rFBS)",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/info/subscription",
+  "tag": "ProductAPI",
+  "summary": "Количество подписавшихся на товар пользователей",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/info/warehouse/stocks",
+  "tag": "Prices&StocksAPI",
+  "summary": "Получить информацию по остаткам на складе FBS и rFBS",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/info/wrong-volume",
+  "tag": "ProductAPI",
+  "summary": "Список товаров с некорректными ОВХ",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/marking/gtin/add",
+  "tag": "ProductMarking",
+  "summary": "Добавить GTIN",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/marking/gtin/delete",
+  "tag": "ProductMarking",
+  "summary": "Удалить GTIN",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/marking/info/list",
+  "tag": "ProductMarking",
+  "summary": "Получить информацию о маркировке товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/mismatches/list",
+  "tag": "BetaMethod",
+  "summary": "Получить несоответствия характеристик товаров",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/pictures/import",
+  "tag": "ProductAPI",
+  "summary": "Загрузить или обновить изображения товара",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/placement-zone/info",
+  "tag": "CategoryAPI",
+  "summary": "Получить зоны размещения товаров по SKU перед поставкой",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/prices/details",
+  "tag": "Premium",
+  "summary": "Получить подробную информацию о ценах товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/rating-by-sku",
+  "tag": "ProductAPI",
+  "summary": "Получить контент-рейтинг товаров по SKU",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/related-sku/get",
+  "tag": "ProductAPI",
+  "summary": "Получить связанные SKU",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/unarchive",
+  "tag": "ProductAPI",
+  "summary": "Вернуть товар из архива",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/update/discount",
+  "tag": "Prices&StocksAPI",
+  "summary": "Установить скидку на уценённый товар",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/update/offer-id",
+  "tag": "ProductAPI",
+  "summary": "Изменить артикулы товаров из системы продавца",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/visibility/info",
+  "tag": "BetaMethod",
+  "summary": "Получить информацию о видимости товара",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/product/visibility/set",
+  "tag": "BetaMethod",
+  "summary": "Настроить видимость товара на витрине Ozon и Ozon Селект",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/question/answer/create",
+  "tag": "Questions&Answers",
+  "summary": "Создать ответ на вопрос",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/question/answer/delete",
+  "tag": "Questions&Answers",
+  "summary": "Удалить ответ на вопрос",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/question/answer/list",
+  "tag": "Questions&Answers",
+  "summary": "Список ответов на вопрос",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/question/change-status",
+  "tag": "Questions&Answers",
+  "summary": "Изменить статус вопросов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/question/count",
+  "tag": "Questions&Answers",
+  "summary": "Количество вопросов по статусам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/question/info",
+  "tag": "Questions&Answers",
+  "summary": "Информация о вопросе",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/question/list",
+  "tag": "Questions&Answers",
+  "summary": "Список вопросов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/question/top-sku",
+  "tag": "Questions&Answers",
+  "summary": "Товары с наибольшим количеством вопросов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/rating/history",
+  "tag": "SellerRating",
+  "summary": "Получить информацию о рейтингах продавца за период",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/rating/index/fbs/info",
+  "tag": "SellerRating",
+  "summary": "Получить индекс ошибок FBS и rFBS",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/rating/index/fbs/posting/list",
+  "tag": "SellerRating",
+  "summary": "Список отправлений, которые повлияли на индекс ошибок FBS и rFBS",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/rating/summary",
+  "tag": "SellerRating",
+  "summary": "Получить информацию о текущих рейтингах продавца",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/receipts/get",
+  "tag": "Receipt",
+  "summary": "Получить чек в формате PDF",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/receipts/seller/list",
+  "tag": "Receipt",
+  "summary": "Получить список чеков продавца",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/receipts/upload",
+  "tag": "Receipt",
+  "summary": "Загрузить чек",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/removal/from-stock/list",
+  "tag": "BetaMethod",
+  "summary": "Отчёт по вывозу и утилизации со стока FBO",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/removal/from-supply/list",
+  "tag": "BetaMethod",
+  "summary": "Отчёт по вывозу и утилизации с поставки FBO",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/report/discounted/create",
+  "tag": "ReportAPI",
+  "summary": "Отчёт об уценённых товарах",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/report/finance/realization/list",
+  "tag": "BetaMethod",
+  "summary": "Получить список номеров отчётов о реализации товаров",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/report/finance/realization/number/create",
+  "tag": "BetaMethod",
+  "summary": "Получить идентификатор отчёта о реализации товаров по номеру",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/report/finance/realization/number/posting/create",
+  "tag": "BetaMethod",
+  "summary": "Получить идентификатор позаказного отчёта о реализации товаров по номеру",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/report/info",
+  "tag": "ReportAPI",
+  "summary": "Информация об отчёте",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/report/list",
+  "tag": "ReportAPI",
+  "summary": "Список отчётов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/report/marked-products-sales/create",
+  "tag": "ReportAPI",
+  "summary": "Сгенерировать отчёт по продажам товаров с маркировкой",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/report/placement/by-products/create",
+  "tag": "ReportAPI",
+  "summary": "Получить отчёт о стоимости размещения по товарам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/report/placement/by-supplies/create",
+  "tag": "ReportAPI",
+  "summary": "Получить отчёт о стоимости размещения по поставкам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/report/postings/create",
+  "tag": "ReportAPI",
+  "summary": "Отчёт об отправлениях",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/report/products/create",
+  "tag": "ReportAPI",
+  "summary": "Отчёт по товарам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/report/realization/posting/create",
+  "tag": "ReportAPI",
+  "summary": "Получить позаказный отчёт о реализации товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/report/warehouse/stock",
+  "tag": "ReportAPI",
+  "summary": "Отчёт об остатках на FBS-складе",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/return/box/get-by-barcode",
+  "tag": "BetaMethod",
+  "summary": "Получить информацию о возвратных коробках по штрихкоду с этикетки",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/return/giveout/barcode",
+  "tag": "ReturnAPI",
+  "summary": "Значение штрихкода для возвратных отгрузок",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/return/giveout/barcode-reset",
+  "tag": "ReturnAPI",
+  "summary": "Сгенерировать новый штрихкод",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/return/giveout/get-pdf",
+  "tag": "ReturnAPI",
+  "summary": "Штрихкод для получения возвратной отгрузки в формате PDF",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/return/giveout/get-png",
+  "tag": "ReturnAPI",
+  "summary": "Штрихкод для получения возвратной отгрузки в формате PNG",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/return/giveout/info",
+  "tag": "ReturnAPI",
+  "summary": "Информация о возвратной отгрузке",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/return/giveout/is-enabled",
+  "tag": "ReturnAPI",
+  "summary": "Проверить возможность получения возвратных отгрузок по штрихкоду",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/return/giveout/list",
+  "tag": "ReturnAPI",
+  "summary": "Список возвратных отгрузок",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/return/pass/create",
+  "tag": "Pass",
+  "summary": "Создать пропуск для возврата",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/return/pass/delete",
+  "tag": "Pass",
+  "summary": "Удалить пропуск для возврата",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/return/pass/update",
+  "tag": "Pass",
+  "summary": "Обновить пропуск для возврата",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/returns/company/fbs/info",
+  "tag": "ReturnAPI",
+  "summary": "Количество возвратов FBS",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/returns/list",
+  "tag": "ReturnsAPI",
+  "summary": "Информация о возвратах FBO и FBS",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/returns/rfbs/action/set",
+  "tag": "RFBSReturnsAPI",
+  "summary": "Передать доступные действия для rFBS возвратов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/returns/settings/utilization/history",
+  "tag": "ReturnsAPI",
+  "summary": "Получить историю изменений автоутилизации",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/returns/settings/utilization/info",
+  "tag": "ReturnsAPI",
+  "summary": "Получить настройки автоутилизации",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/returns/settings/utilization/update",
+  "tag": "ReturnsAPI",
+  "summary": "Обновить настройки автоутилизации",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/change-status",
+  "tag": "ReviewAPI",
+  "summary": "Изменить статус отзывов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/comment/create",
+  "tag": "ReviewAPI",
+  "summary": "Оставить комментарий на отзыв",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/comment/delete",
+  "tag": "ReviewAPI",
+  "summary": "Удалить комментарий на отзыв",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/comment/list",
+  "tag": "ReviewAPI",
+  "summary": "Получить список комментариев на отзыв",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/count",
+  "tag": "ReviewAPI",
+  "summary": "Количество отзывов по статусам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/first-reviews-collection/planned-product/activate",
+  "tag": "ReviewAPIBeta",
+  "summary": "Запустить запланированный сбор отзывов",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/first-reviews-collection/product/add",
+  "tag": "ReviewAPIBeta",
+  "summary": "Добавить товары в сбор отзывов",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/first-reviews-collection/product/delete",
+  "tag": "ReviewAPIBeta",
+  "summary": "Удалить товары из сбора отзывов",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/first-reviews-collection/product/list",
+  "tag": "ReviewAPIBeta",
+  "summary": "Получить список товаров, которые участвуют в сборе отзывов",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/first-reviews-collection/product/list-detailed",
+  "tag": "ReviewAPIBeta",
+  "summary": "Получить информацию о товарах в сборе отзывов",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/first-reviews-collection/product/repeat",
+  "tag": "ReviewAPIBeta",
+  "summary": "Повторить сбор отзывов",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/first-reviews-collection/product/toggle",
+  "tag": "ReviewAPIBeta",
+  "summary": "Остановить или продолжить сбор отзывов",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/first-reviews-collection/product/update-target",
+  "tag": "ReviewAPIBeta",
+  "summary": "Изменить цель по отзывам",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/info",
+  "tag": "ReviewAPI",
+  "summary": "Получить информацию об отзыве",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/review/list",
+  "tag": "ReviewAPI",
+  "summary": "Получить список отзывов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/roles",
+  "tag": "APIkey",
+  "summary": "Получить список ролей и методов по API-ключу",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/search-queries/text",
+  "tag": "Premium",
+  "summary": "Получить список поисковых запросов по тексту",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/search-queries/top",
+  "tag": "Premium",
+  "summary": "Получить список популярных поисковых запросов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/archive",
+  "tag": "SellerActions",
+  "summary": "Перенести акцию в архив",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/change-activity",
+  "tag": "SellerActions",
+  "summary": "Включить или выключить акцию",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/create/discount",
+  "tag": "SellerActions",
+  "summary": "Создать акцию с механикой «Скидка»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/create/discount-with-condition",
+  "tag": "SellerActions",
+  "summary": "Создать акцию с механикой «Скидка от суммы заказа»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/create/installment",
+  "tag": "SellerActions",
+  "summary": "Создать акцию с механикой «Беспроцентная рассрочка»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/create/multi-level-discount",
+  "tag": "SellerActions",
+  "summary": "Создать акцию с механикой «Многоуровневая скидка от суммы»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/create/voucher",
+  "tag": "SellerActions",
+  "summary": "Создать акцию с механикой «Скидка по промокоду»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/list",
+  "tag": "SellerActions",
+  "summary": "Получить список акций",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/products/add",
+  "tag": "SellerActions",
+  "summary": "Добавить товары в акцию",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/products/candidates",
+  "tag": "SellerActions",
+  "summary": "Получить список доступных для акции товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/products/delete",
+  "tag": "SellerActions",
+  "summary": "Удалить товары из акции",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/products/list",
+  "tag": "SellerActions",
+  "summary": "Получить список участвующих в акции товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/update/discount",
+  "tag": "SellerActions",
+  "summary": "Обновить акцию с механикой «Скидка»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/update/discount-with-condition",
+  "tag": "SellerActions",
+  "summary": "Обновить акцию с механикой «Скидка от суммы заказа»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/update/installment",
+  "tag": "SellerActions",
+  "summary": "Обновить акцию с механикой «Беспроцентная рассрочка»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/update/multi-level-discount",
+  "tag": "SellerActions",
+  "summary": "Обновить акцию с механикой «Многоуровневая скидка от суммы»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/update/voucher",
+  "tag": "SellerActions",
+  "summary": "Обновить акцию с механикой «Скидка по промокоду»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller-actions/voucher/get",
+  "tag": "SellerActions",
+  "summary": "Получить файл с промокодами в формате CSV",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller/info",
+  "tag": "SellerInfo",
+  "summary": "Информация о кабинете продавца",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/seller/ozon-logistics/info",
+  "tag": "SellerInfo",
+  "summary": "Информация о подключении Ozon Доставки",
+  "beta": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/supplier/available_warehouses",
+  "tag": "FBO",
+  "summary": "Загруженность складов Ozon",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/act/accept",
+  "tag": "SupplyOrderAPI",
+  "summary": "Согласовать акт",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/act/accept/status",
+  "tag": "SupplyOrderAPI",
+  "summary": "Получить статус согласования акта",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/act/product/get",
+  "tag": "SupplyOrderAPI",
+  "summary": "Получить информацию о товарах в акте",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/act/summary/get",
+  "tag": "SupplyOrderAPI",
+  "summary": "Получить информацию об акте",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/bundle",
+  "tag": "FBO",
+  "summary": "Состав поставки или заявки на поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/cancel",
+  "tag": "FboSupplyRequest",
+  "summary": "Отменить заявку на поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/cancel/status",
+  "tag": "FboSupplyRequest",
+  "summary": "Получить статус отмены заявки на поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/content/update",
+  "tag": "FboSupplyRequest",
+  "summary": "Редактирование товарного состава",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/content/update/status",
+  "tag": "FboSupplyRequest",
+  "summary": "Информация о статусе редактирования товарного состава",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/content/update/validation",
+  "tag": "FboSupplyRequest",
+  "summary": "Проверить новый товарный состав",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/details",
+  "tag": "FBO",
+  "summary": "Получить подробную информацию о заявке на поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/pass/create",
+  "tag": "FBO",
+  "summary": "Указать данные о водителе и автомобиле",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/pass/status",
+  "tag": "FBO",
+  "summary": "Статус ввода данных о водителе и автомобиле",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/shipment-plan-compliance/get",
+  "tag": "BetaMethod",
+  "summary": "Получить информацию о выполнении плана отгрузок",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/status/counter",
+  "tag": "FBO",
+  "summary": "Количество заявок по статусам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/timeslot/get",
+  "tag": "FBO",
+  "summary": "Интервалы поставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/timeslot/status",
+  "tag": "FBO",
+  "summary": "Статус интервала поставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/supply-order/timeslot/update",
+  "tag": "FBO",
+  "summary": "Обновить интервал поставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/archive",
+  "tag": "WarehouseAPI",
+  "summary": "Перенести склад в архив",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/erfbs/aggregator/create",
+  "tag": "rFBSWarehouseSetup",
+  "summary": "Создать склад с методом доставки «Партнёры Ozon»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/erfbs/aggregator/delivery-method/update",
+  "tag": "rFBSWarehouseSetup",
+  "summary": "Обновить метод доставки «Партнёры Ozon»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/erfbs/non-integrated/create",
+  "tag": "rFBSWarehouseSetup",
+  "summary": "Создать склад с методом доставки «Вы или сторонняя служба»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/erfbs/non-integrated/delivery-method/update",
+  "tag": "rFBSWarehouseSetup",
+  "summary": "Обновить метод доставки «Вы или сторонняя служба»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/erfbs/update",
+  "tag": "rFBSWarehouseSetup",
+  "summary": "Обновить склад",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbo/list",
+  "tag": "FboSupplyRequest",
+  "summary": "Поиск точек для отгрузки поставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbo/seller/list",
+  "tag": "FboSupplyRequest",
+  "summary": "Получить список складов продавца",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/create",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Создать склад",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/create/drop-off/list",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Получить список drop-off пунктов для создания склада",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/create/drop-off/timeslot/list",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Получить список таймслотов для создания склада с отгрузкой drop-off",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/create/pick-up/timeslot/list",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Получить список таймслотов для создания склада с отгрузкой pick-up",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/create/return-point/list",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Получить список пунктов возврата для создания склада",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/first-mile/update",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Обновить первую милю",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/pickup/courier/cancel",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Отменить вызов курьера на забор отгрузки pick-up",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/pickup/courier/create",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Создать вызов курьера на забор отгрузки pick-up",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/pickup/history/list",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Получить историю отгрузок курьерам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/pickup/planning/list",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Получить список складов для планирования отгрузок курьеру",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/return-mile/check",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Проверить необходимость установки возвратной мили на склад",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/return-mile/info",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Получить информацию о возвратной миле",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/update",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Обновить склад",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/update/drop-off/list",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Получить список drop-off пунктов для изменения информации склада",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/update/drop-off/timeslot/list",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Получить список таймслотов для обновления склада с отгрузкой drop-off",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/update/pick-up/timeslot/list",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Получить список таймслотов для обновления склада с отгрузкой pick-up",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/fbs/update/return-point/list",
+  "tag": "FBSWarehouseSetup",
+  "summary": "Получить список пунктов возврата для обновления склада",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/invalid-products/get",
+  "tag": "WarehouseAPI",
+  "summary": "Получить список товаров с ограничениями по доставке",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/list",
+  "tag": "WarehouseAPI",
+  "summary": "Список складов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/operation/status",
+  "tag": "WarehouseAPI",
+  "summary": "Получить статус операции",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/ozon/list",
+  "tag": "FBOWarehouse",
+  "summary": "Получить список складов Ozon",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/rfbs/pause",
+  "tag": "rFBSWarehouseSetup",
+  "summary": "Поставить rFBS-склад на паузу",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/rfbs/return-point/list",
+  "tag": "BetaMethod",
+  "summary": "Получить список пунктов возврата для склада rFBS",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/rfbs/unpause",
+  "tag": "rFBSWarehouseSetup",
+  "summary": "Снять rFBS-склад с паузы",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/unarchive",
+  "tag": "WarehouseAPI",
+  "summary": "Перенести склад из архива",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/warehouse/warehouses-with-invalid-products",
+  "tag": "WarehouseAPI",
+  "summary": "Получить список складов с ограниченными для доставки товарами",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/actions/auto-add/products/candidates",
+  "tag": "Promos",
+  "summary": "Получить список доступных товаров для автодобавления в акцию",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/actions/auto-add/products/delete",
+  "tag": "Promos",
+  "summary": "Удалить товары из автодобавления в акцию",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/actions/auto-add/products/list",
+  "tag": "Promos",
+  "summary": "Получить список товаров из автодобавления в акцию",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/actions/auto-add/products/update",
+  "tag": "Promos",
+  "summary": "Добавить или обновить товары в автодобавлении в акцию",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/actions/candidates",
+  "tag": "Promos",
+  "summary": "Получить список товаров, которые могут участвовать в акции",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/actions/discounts-task/list",
+  "tag": "BetaMethod",
+  "summary": "Получить список заявок на скидку",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v2/actions/products",
+  "tag": "Promos",
+  "summary": "Получить список товаров, которые участвуют в акции",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/actions/products/deactivate",
+  "tag": "Promos",
+  "summary": "Удалить товары из акции «Промокоды»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/analytics/stock_on_warehouses",
+  "tag": "AnalyticsAPI",
+  "summary": "Отчёт по остаткам и товарам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/cargoes/create/info",
+  "tag": "FboSupplyRequest",
+  "summary": "Получить информацию по установке грузомест",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/cargoes/delete",
+  "tag": "FboSupplyRequest",
+  "summary": "Удалить грузоместа и транспортные грузоместа в заявке на поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/cargoes/delete/status",
+  "tag": "FboSupplyRequest",
+  "summary": "Получить информацию о статусе удаления грузомест и транспортных грузомест",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/cargoes/get",
+  "tag": "FboSupplyRequest",
+  "summary": "Получить информацию о грузоместах",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/carriage/delivery/list",
+  "tag": "DeliveryFBS",
+  "summary": "Список методов доставки и отгрузок",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/chat/read",
+  "tag": "Premium",
+  "summary": "Отметить сообщения как прочитанные",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/cluster/list",
+  "tag": "FboSupplyRequest",
+  "summary": "Получить информацию о макролокальных кластерах",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/conditional-cancellation/approve",
+  "tag": "CancellationAPI",
+  "summary": "Подтвердить заявку на отмену rFBS",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/conditional-cancellation/list",
+  "tag": "CancellationAPI",
+  "summary": "Получить список заявок на отмену rFBS",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/conditional-cancellation/reject",
+  "tag": "CancellationAPI",
+  "summary": "Отклонить заявку на отмену rFBS",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/delivery-method/list",
+  "tag": "WarehouseAPI",
+  "summary": "Список методов доставки realFBS-склада",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/delivery/checkout",
+  "tag": "DeliveryAPI",
+  "summary": "Получить доступные варианты доставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/draft/create/info",
+  "tag": "FboSupplyRequest",
+  "summary": "Получить информацию о черновике заявки на поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/draft/supply/create",
+  "tag": "FboSupplyRequest",
+  "summary": "Создать заявку на поставку по черновику",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/draft/supply/create/status",
+  "tag": "FboSupplyRequest",
+  "summary": "Получить информацию о создании заявки на поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/draft/timeslot/info",
+  "tag": "FboSupplyRequest",
+  "summary": "Получить список доступных таймслотов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/fbs/posting/delivered",
+  "tag": "DeliveryrFBS",
+  "summary": "Изменить статус на «Доставлено»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/fbs/posting/delivering",
+  "tag": "DeliveryrFBS",
+  "summary": "Изменить статус на «Доставляется»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/fbs/posting/last-mile",
+  "tag": "DeliveryrFBS",
+  "summary": "Изменить статус на «Последняя миля»",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/fbs/posting/tracking-number/set",
+  "tag": "DeliveryrFBS",
+  "summary": "Добавить трек-номера",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/finance/realization",
+  "tag": "FinanceAPI",
+  "summary": "Отчёт о реализации товаров (версия 2)",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/invoice/create-or-update",
+  "tag": "SupplierAPI",
+  "summary": "Создать или изменить счёт-фактуру",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/invoice/get",
+  "tag": "SupplierAPI",
+  "summary": "Получить информацию о счёте-фактуре",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/order/create",
+  "tag": "OrderAPI",
+  "summary": "Создать заказ",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/polygon/bind",
+  "tag": "PolygonAPI",
+  "summary": "Связать метод доставки с полигоном",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/digital/list",
+  "tag": "BetaMethod",
+  "summary": "Получить список отправлений",
+  "beta": true
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbo/get",
+  "tag": "FBO",
+  "summary": "Информация об отправлении",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbo/list",
+  "tag": "FBO",
+  "summary": "Список отправлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/act/check-status",
+  "tag": "DeliveryFBS",
+  "summary": "Статус отгрузки и документов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/act/create",
+  "tag": "DeliveryFBS",
+  "summary": "Подтвердить отгрузку и создать документы",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/act/get-barcode",
+  "tag": "DeliveryFBS",
+  "summary": "Штрихкод для отгрузки отправления",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/act/get-barcode/text",
+  "tag": "DeliveryFBS",
+  "summary": "Значение штрихкода для отгрузки отправления",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/act/get-container-labels",
+  "tag": "DeliveryFBS",
+  "summary": "Этикетки для грузового места",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/act/get-pdf",
+  "tag": "DeliveryFBS",
+  "summary": "Получить PDF с документами",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/act/get-postings",
+  "tag": "DeliveryFBS",
+  "summary": "Список отправлений в акте",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/act/list",
+  "tag": "DeliveryFBS",
+  "summary": "Список актов по отгрузкам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/arbitration",
+  "tag": "FBS",
+  "summary": "Открыть спор по отправлению",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/awaiting-delivery",
+  "tag": "FBS",
+  "summary": "Передать отправление к отгрузке",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/cancel",
+  "tag": "FBS",
+  "summary": "Отменить отправление",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/cancel-reason/list",
+  "tag": "FBS",
+  "summary": "Причины отмены отправлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/digital/act/check-status",
+  "tag": "DeliveryFBS",
+  "summary": "Статус формирования накладной",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/digital/act/get-pdf",
+  "tag": "DeliveryFBS",
+  "summary": "Получить лист отгрузки по перевозке",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/get-by-barcode",
+  "tag": "FBS",
+  "summary": "Получить информацию об отправлении по штрихкоду",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/package-label",
+  "tag": "FBS",
+  "summary": "Напечатать этикетку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/package-label/create",
+  "tag": "FBS",
+  "summary": "Создать задание на формирование этикеток",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/package-label/get",
+  "tag": "FBS",
+  "summary": "Получить файл с этикетками",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/product/cancel",
+  "tag": "FBS",
+  "summary": "Отменить отправку некоторых товаров в отправлении",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/product/country/list",
+  "tag": "FBS",
+  "summary": "Список доступных стран-изготовителей",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/posting/fbs/product/country/set",
+  "tag": "FBS",
+  "summary": "Добавить информацию о стране-изготовителе товара",
+  "beta": false
+ },
+ {
+  "method": "GET",
+  "path": "/v2/product/certificate/accordance-types/list",
+  "tag": "CertificationAPI",
+  "summary": "Список типов соответствия требованиям (версия 2)",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/product/certificate/create",
+  "tag": "CertificationAPI",
+  "summary": "Создать сертификат качества",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/product/certificate/products/list",
+  "tag": "CertificationAPI",
+  "summary": "Получить список товаров, которые привязаны к сертификату",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/product/certification/list",
+  "tag": "CertificationAPI",
+  "summary": "Список сертифицируемых категорий",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/product/certification/options",
+  "tag": "CertificationAPI",
+  "summary": "Получить параметры для создания сертификата качества",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/product/certification/params",
+  "tag": "CertificationAPI",
+  "summary": "Получить обязательные параметры для создания сертификата качества",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/product/info/stocks-by-warehouse/fbs",
+  "tag": "Prices&StocksAPI",
+  "summary": "Получить информацию об остатках на складах продавца",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/product/pictures/import",
+  "tag": "ProductAPI",
+  "summary": "Загрузить или обновить изображения товара",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/product/pictures/info",
+  "tag": "ProductAPI",
+  "summary": "Получить изображения товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/products/delete",
+  "tag": "ProductAPI",
+  "summary": "Удалить товар без SKU из архива",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/products/stocks",
+  "tag": "Prices&StocksAPI",
+  "summary": "Обновить количество товаров на складах",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/report/returns/create",
+  "tag": "ReportAPI",
+  "summary": "Отчёт о возвратах",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/returns/rfbs/get",
+  "tag": "RFBSReturnsAPI",
+  "summary": "Информация о заявке на возврат",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/returns/rfbs/list",
+  "tag": "RFBSReturnsAPI",
+  "summary": "Список заявок на возврат",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/review/change-status",
+  "tag": "ReviewAPI",
+  "summary": "Изменить статус отзывов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/review/comment/delete",
+  "tag": "ReviewAPI",
+  "summary": "Удалить комментарий на отзыв",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/review/count",
+  "tag": "ReviewAPI",
+  "summary": "Получить количество отзывов по статусам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/review/info",
+  "tag": "ReviewAPI",
+  "summary": "Получить информацию по отзыву",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/review/list",
+  "tag": "ReviewAPI",
+  "summary": "Получить список отзывов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/supply-order/timeslot/list",
+  "tag": "FBO",
+  "summary": "Получить список доступных интервалов поставки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v2/warehouse/list",
+  "tag": "WarehouseAPI",
+  "summary": "Список складов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/chat/history",
+  "tag": "ChatAPI",
+  "summary": "История чата",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/chat/list",
+  "tag": "ChatAPI",
+  "summary": "Список чатов",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/finance/transaction/list",
+  "tag": "FinanceAPI",
+  "summary": "Список транзакций",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/finance/transaction/totals",
+  "tag": "FinanceAPI",
+  "summary": "Суммы транзакций",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/posting/fbo/list",
+  "tag": "FBO",
+  "summary": "Получить список отправлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/posting/fbs/get",
+  "tag": "FBS",
+  "summary": "Получить информацию об отправлении по идентификатору",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/posting/fbs/list",
+  "tag": "FBS",
+  "summary": "Список отправлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/posting/fbs/package-label/create",
+  "tag": "FBS",
+  "summary": "Создать задание на формирование этикеток",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/posting/fbs/unfulfilled/list",
+  "tag": "FBS",
+  "summary": "Список необработанных отправлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/posting/multiboxqty/set",
+  "tag": "FBS",
+  "summary": "Указать количество коробок для многокоробочных отправлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/product/import",
+  "tag": "ProductAPI",
+  "summary": "Создать или обновить товар",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/product/info/list",
+  "tag": "ProductAPI",
+  "summary": "Получить информацию о товарах по идентификаторам",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/product/list",
+  "tag": "ProductAPI",
+  "summary": "Список товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/supply-order/get",
+  "tag": "FBO",
+  "summary": "Информация о заявке на поставку",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v3/supply-order/list",
+  "tag": "FBO",
+  "summary": "Список заявок на поставку на склад Ozon",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v4/posting/fbs/list",
+  "tag": "FBS",
+  "summary": "Получить список отправлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v4/posting/fbs/ship",
+  "tag": "FBS&rFBSMarks",
+  "summary": "Собрать заказ (версия 4)",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v4/posting/fbs/ship/package",
+  "tag": "FBS&rFBSMarks",
+  "summary": "Частичная сборка отправления (версия 4)",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v4/posting/fbs/unfulfilled/list",
+  "tag": "FBS",
+  "summary": "Получить список необработанных отправлений",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v4/product/info/attributes",
+  "tag": "ProductAPI",
+  "summary": "Получить описание характеристик товара",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v4/product/info/limit",
+  "tag": "ProductAPI",
+  "summary": "Лимиты на ассортимент, создание и обновление товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v4/product/info/stocks",
+  "tag": "Prices&StocksAPI",
+  "summary": "Информация о количестве товаров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v5/fbs/posting/product/exemplar/status",
+  "tag": "FBS&rFBSMarks",
+  "summary": "Получить статус добавления экземпляров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v5/fbs/posting/product/exemplar/validate",
+  "tag": "FBS&rFBSMarks",
+  "summary": "Валидация кодов маркировки",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v5/product/info/prices",
+  "tag": "Prices&StocksAPI",
+  "summary": "Получить информацию о цене товара",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v6/fbs/posting/product/exemplar/create-or-get",
+  "tag": "FBS&rFBSMarks",
+  "summary": "Получить данные созданных экземпляров",
+  "beta": false
+ },
+ {
+  "method": "POST",
+  "path": "/v6/fbs/posting/product/exemplar/set",
+  "tag": "FBS&rFBSMarks",
+  "summary": "Проверить и сохранить данные экземпляров",
+  "beta": false
+ }
+]
