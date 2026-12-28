@@ -1,4 +1,4 @@
-"""MCP-сервер для Ozon Seller API (v3.18).
+"""MCP-сервер для Ozon Seller API (v3.19).
 
 Запуск:  python server.py                      # stdio (для Claude Desktop, Cursor и т.п.)
          python server.py --transport streamable-http --host 0.0.0.0 --port 8000
@@ -533,6 +533,12 @@ async def cluster_list() -> str:
     """Информация о макролокальных кластерах и складах для поставок FBO (v2/cluster/list)."""
     return _fmt(await _call("/v2/cluster/list", {}))
 
+
+@mcp.tool()
+async def available_warehouses() -> str:
+    """Список складов Ozon, доступных для поставок FBO, с расписанием мощностей
+    по неделям (v1/supplier/available_warehouses). Только чтение."""
+    return _fmt(await _call("/v1/supplier/available_warehouses", None, method="GET"))
 
 SUPPLY_ORDER_ACTIVE_STATES = ["DATA_FILLING", "READY_TO_SUPPLY", "ACCEPTED_AT_SUPPLY_WAREHOUSE",
                               "IN_TRANSIT", "ACCEPTANCE_AT_STORAGE_WAREHOUSE"]
