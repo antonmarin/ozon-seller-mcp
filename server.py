@@ -64,12 +64,16 @@ def _client() -> httpx.AsyncClient:
     return _state["client"]
 
 
-async def _call(path: str, payload: dict | None = None) -> Any:
-    """POST к Ozon Seller API с повторами на 429 и понятными ошибками."""
+async def _call(path: str, payload: dict | None = None, method: str = "POST") -> Any:
+    """Вызов Ozon Seller API (POST или GET) с повторами на 429 и понятными ошибками."""
+    method = method.upper()
     client = _client()
     for attempt in range(RETRY_MAX + 1):
         try:
-            resp = await client.post(path, json=payload if payload is not None else {})
+            if method == "GET":
+                resp = await client.get(path)
+            else:
+                resp = await client.post(path, json=payload if payload is not None else {})
         except RuntimeError as e:
             if "client has been closed" in str(e) and attempt < RETRY_MAX:
                 _state["client"] = None
@@ -184,12 +188,15 @@ async def products_list(last_id: str = "", offer_ids: Optional[list[str]] = None
                         product_ids: Optional[list[int]] = None,
                         visibility: str = "ALL") -> str:
     """Список товаров (v3/product/list). Повторяйте вызовы с last_id из ответа, пока has_next=true."""
-    body: dict[str, Any] = {"limit": 1000, "visibility": visibility}
+    body: dict[str, Any] = {"limit": 1000}
+    f: dict[str, Any] = {"visibility": visibility}
     if last_id:
         body["last_id"] = last_id
-    for k, v in (("offer_id", offer_ids), ("product_id", product_ids)):
-        if v:
-            body[k] = v
+    if offer_ids:
+        f["offer_id"] = offer_ids
+    if product_ids:
+        f["product_id"] = product_ids
+    body["filter"] = f
     return _fmt(await _call("/v3/product/list", body))
 
 
@@ -197,11 +204,11 @@ async def products_list(last_id: str = "", offer_ids: Optional[list[str]] = None
 async def product_info(product_ids: Optional[list[int]] = None, skus: Optional[list[int]] = None,
                        offer_ids: Optional[list[str]] = None) -> str:
     """Подробная информация о товарах по их идентификаторам (v3/product/info/list)."""
-    f: dict[str, Any] = {}
-    if product_ids: f["product_id"] = product_ids
-    if skus: f["sku"] = skus
-    if offer_ids: f["offer_id"] = offer_ids
-    return _fmt(await _call("/v3/product/info/list", {"filter": f}))
+    body: dict[str, Any] = {}
+    if product_ids: body["product_id"] = product_ids
+    if skus: body["sku"] = skus
+    if offer_ids: body["offer_id"] = offer_ids
+    return _fmt(await _call("/v3/product/info/list", body))
 
 
 @mcp.tool()
@@ -224,24 +231,38 @@ async def product_attributes(skus: Optional[list[int]] = None,
 async def product_prices(offer_ids: Optional[list[str]] = None,
                          product_ids: Optional[list[int]] = None,
                          last_id: str = "") -> str:
-    """Цены товаров: цена, старая цена, маркет, доступность (v5/product/info/prices)."""
-    f: dict[str, Any] = {"limit": 1000, "visibility": "ALL"}
-    if last_id: f["last_id"] = last_id
+    """Цены товаров: цена, старая цена, маркет, доступность (v5/product/info/prices).
+    Пагинация: передавайте cursor из ответа."""
+    f: dict[str, Any] = {"visibility": "ALL"}
     if offer_ids: f["offer_id"] = offer_ids
     if product_ids: f["product_id"] = product_ids
-    return _fmt(await _call("/v5/product/info/prices", {"filter": f}))
+    body: dict[str, Any] = {"limit": 1000, "filter": f}
+    if last_id:
+        body["cursor"] = last_id
+    return _fmt(await _call("/v5/product/info/prices", body))
 
 
 @mcp.tool()
-async def product_stocks(skus: list[int]) -> str:
-    """Остатки товаров по SKU (v4/product/info/stocks): available, reserved, concealed и др."""
-    return _fmt(await _call("/v4/product/info/stocks", {"filter": {"sku": skus}}))
+async def product_stocks(offer_ids: Optional[list[str]] = None,
+                         product_ids: Optional[list[int]] = None,
+                         visibility: str = "ALL", limit: int = 1000, cursor: str = "") -> str:
+    """Остатки товаров (v4/product/info/stocks): available, reserved, concealed и др.
+    Укажите offer_ids и/или product_ids. visibility: ALL/VISIBLE/INVISIBLE/EMPTY_STOCK/ARCHIVED и др.
+    Пагинация: передавайте cursor из ответа, пока has_next=true."""
+    f: dict[str, Any] = {"visibility": visibility}
+    if offer_ids: f["offer_id"] = offer_ids
+    if product_ids: f["product_id"] = product_ids
+    body: dict[str, Any] = {"limit": max(1, min(limit, 1000)), "filter": f}
+    if cursor:
+        body["cursor"] = cursor
+    return _fmt(await _call("/v4/product/info/stocks", body))
 
 
 @mcp.tool()
 async def stocks_by_warehouse_fbo(skus: list[int]) -> str:
-    """Остатки FBO по складам Ozon для SKU (v1/product/info/stocks-by-warehouse/fbo)."""
-    return _fmt(await _call("/v1/product/info/stocks-by-warehouse/fbo", {"skus": skus}))
+    """Остатки FBO по складам Ozon для SKU (v1/product/info/stocks-by-warehouse/fbo).
+    Пагинация: передавайте cursor из ответа."""
+    return _fmt(await _call("/v1/product/info/stocks-by-warehouse/fbo", {"limit": 1000, "skus": skus}))
 
 
 @mcp.tool()
@@ -261,45 +282,76 @@ async def update_prices(prices: list[dict]) -> str:
 
 # -------------------- отправления --------------------
 
+def _postings_body(days: int, limit: int, cursor: str, statuses, direction: str = "ASC") -> dict:
+    since, to = _dates(days)
+    body: dict[str, Any] = {
+        "limit": max(1, min(limit, 1000)),
+        "sort_dir": direction if direction.upper() in ("ASC", "DESC") else "ASC",
+        "with": {"analytics_data": True, "financial_data": False},
+    }
+    # v3/posting/fbo/list и v4/posting/fbs/list используют курсорную пагинацию:
+    # значение из ответа передаём обратно в поле "cursor"; сортировка — sort_dir,
+    # фильтр статусов — statuses (массив)
+    if cursor:
+        body["cursor"] = cursor
+    body["filter"] = {"since": since, "to": to}
+    if statuses:
+        body["filter"]["statuses"] = statuses
+    return body
+
+
 @mcp.tool()
-async def fbo_postings_list(days: int = 7, limit: int = 100, last_id: str = "",
-                            statuses: Optional[list[str]] = None) -> str:
+async def fbo_postings_list(days: int = 7, limit: int = 100, cursor: str = "",
+                            statuses: Optional[list[str]] = None, sort_dir: str = "ASC") -> str:
     """Список отправлений FBO (v3/posting/fbo/list). statuses: awaiting_packaging, awaiting_deliver,
-    delivering, delivered, cancelled и т.п. Пусто — все."""
-    since, to = _dates(days)
-    body: dict[str, Any] = {"limit": max(1, min(limit, 1000)), "with": {"analytics_data": True, "financial_data": False}}
-    if last_id: body["last_id"] = last_id
-    body["filter"] = {"since": since, "to": to}
-    if statuses:
-        body["filter"]["status"] = statuses
-    return _fmt(await _call("/v3/posting/fbo/list", body))
+    delivering, delivered, cancelled и т.п. Пусто — все.
+    sort_dir="DESC" вернёт самые свежие первыми. Пагинация: повторяйте вызовы, передавая cursor
+    из ответа, пока has_next=true."""
+    return _fmt(await _call("/v3/posting/fbo/list", _postings_body(days, limit, cursor, statuses, sort_dir)))
 
 
 @mcp.tool()
-async def fbs_postings_list(days: int = 7, limit: int = 100, last_id: str = "",
-                            statuses: Optional[list[str]] = None) -> str:
+async def fbs_postings_list(days: int = 7, limit: int = 100, cursor: str = "",
+                            statuses: Optional[list[str]] = None, sort_dir: str = "ASC") -> str:
     """Список отправлений FBS (v4/posting/fbs/list). statuses: awaiting_packaging, awaiting_deliver,
-    delivering, delivered, cancelled и т.п. Пусто — все."""
-    since, to = _dates(days)
-    body: dict[str, Any] = {"limit": max(1, min(limit, 1000)), "with": {"analytics_data": True, "financial_data": False}}
-    if last_id: body["last_id"] = last_id
-    body["filter"] = {"since": since, "to": to}
-    if statuses:
-        body["filter"]["status"] = statuses
-    return _fmt(await _call("/v4/posting/fbs/list", body))
+    delivering, delivered, cancelled и т.п. Пусто — все.
+    sort_dir="DESC" вернёт самые свежие первыми. Пагинация: повторяйте вызовы, передавая cursor
+    из ответа, пока has_next=true."""
+    return _fmt(await _call("/v4/posting/fbs/list", _postings_body(days, limit, cursor, statuses, sort_dir)))
 
 
 @mcp.tool()
 async def fbs_ship(postings: list[dict]) -> str:
     """[ИЗМЕНЯЕТ ДАННЫЕ] Собрать отправления FBS — перевести в awaiting_deliver (v4/posting/fbs/ship).
-    Каждый элемент: {"posting_number": str, "products": [{"sku": int, "quantity": int, "price": str?}]}."""
-    return _fmt(await _call("/v4/posting/fbs/ship", {"packages": postings}))
+    Каждый элемент: {"posting_number": str, "products": [{"product_id": int, "quantity": int}]}
+    (product_id берётся из данных отправления) или готовый {"posting_number", "packages": [...]}.
+    На каждый элемент выполняется отдельный вызов API (схема требует posting_number на уровне запроса)."""
+    out = []
+    for p in postings:
+        body: dict[str, Any] = {
+            "posting_number": p.get("posting_number", ""),
+            "packages": p.get("packages") or [{"products": [
+                {"product_id": pr.get("product_id", pr.get("sku")),
+                 "quantity": int(pr.get("quantity", 1))} for pr in p.get("products", [])]}],
+            "with": {"additional_data": True},
+        }
+        out.append(await _call("/v4/posting/fbs/ship", body))
+    return _fmt(out)
 
 
 @mcp.tool()
 async def posting_info(posting_number: str) -> str:
-    """Информация об отправлении по номеру (v3/posting/fbs/get). Работает и для FBO-номеров."""
-    return _fmt(await _call("/v3/posting/fbs/get", {"posting_number": posting_number}))
+    """Информация об отправлении по номеру (v3/posting/fbs/get). Для FBO-номеров автоматически
+    выполняет поиск в /v3/posting/fbo/list по filter.posting_numbers."""
+    try:
+        return _fmt(await _call("/v3/posting/fbs/get", {"posting_number": posting_number}))
+    except RuntimeError as e:
+        if "404" not in str(e):
+            raise
+        fbo = await _call("/v3/posting/fbo/list",
+                          {"filter": {"posting_numbers": [posting_number]}, "limit": 1,
+                           "with": {"analytics_data": True, "financial_data": True}})
+        return _fmt(fbo)
 
 
 # -------------------- финансы --------------------
@@ -317,16 +369,19 @@ async def finance_transactions(days: int = 7, operation_type: str = "", page: in
     """Список транзакций за последние N дней (v3/finance/transaction/list). operation_type — например
     OperationAmazonRossii, OperationLogoCommission; пусто — все."""
     since, to = _dates(days)
-    f: dict[str, Any] = {"date": {"from": since, "to": to}, "page": max(1, page), "page_size": max(1, min(limit, 1000))}
+    f: dict[str, Any] = {"date": {"from": since, "to": to}}
     if operation_type:
         f["operation_type"] = [operation_type]
-    return _fmt(await _call("/v3/finance/transaction/list", {"filter": f}))
+    body: dict[str, Any] = {"filter": f, "page": max(1, page), "page_size": max(1, min(limit, 1000))}
+    return _fmt(await _call("/v3/finance/transaction/list", body))
 
 
 @mcp.tool()
-async def finance_balance() -> str:
-    """Баланс счёта продавца (v1/finance/balance)."""
-    return _fmt(await _call("/v1/finance/balance", {}))
+async def finance_balance(days: int = 7) -> str:
+    """Баланс счёта продавца (v1/finance/balance) на дату days дней назад (окно не более 30 дней)."""
+    from_date, _to = _dates(min(max(days, 0), 30))
+    return _fmt(await _call("/v1/finance/balance",
+                            {"date_from": from_date, "date_to": from_date}))
 
 
 # -------------------- аналитика --------------------
@@ -342,43 +397,53 @@ async def analytics_data(date_from: str, date_to: str, metrics: list[str],
     body: dict[str, Any] = {"date_from": date_from, "date_to": date_to, "metrics": metrics,
                             "limit": max(1, min(limit, 1000)), "offset": 0}
     if dimensions: body["dimension"] = dimensions
-    if sorts: body["sorts"] = sorts
+    if sorts: body["sort"] = sorts
     if filters: body["filters"] = filters
     return _fmt(await _call("/v1/analytics/data", body))
 
 
 @mcp.tool()
-async def stocks_analytics(limit: int = 100, last_id: str = "") -> str:
-    """Отчёт по остаткам и товарам на складах Ozon (v2/analytics/stock_on_warehouses)."""
-    body: dict[str, Any] = {"limit": max(1, min(limit, 1000)), "offset": 0}
-    if last_id: body["last_id"] = last_id
-    return _fmt(await _call("/v2/analytics/stock_on_warehouses", body))
+async def stocks_analytics(limit: int = 100, offset: int = 0) -> str:
+    """Отчёт по остаткам и товарам на складах Ozon (v2/analytics/stock_on_warehouses).
+    Пагинация через offset (смещение), складов много — увеличивайте offset пачками."""
+    return _fmt(await _call("/v2/analytics/stock_on_warehouses",
+                            {"limit": max(1, min(limit, 1000)), "offset": max(0, offset)}))
 
 
 # -------------------- возвраты, отзывы --------------------
 
 @mcp.tool()
-async def returns_list(days: int = 30, limit: int = 200) -> str:
-    """Информация о возвратах FBO и FBS (v1/returns/list)."""
+async def returns_list(days: int = 30, limit: int = 200, last_id: int = 0) -> str:
+    """Информация о возвратах FBO и FBS (v1/returns/list). Пагинация: last_id (целое число)."""
     since, to = _dates(days)
-    return _fmt(await _call("/v1/returns/list", {"filter": {"since": since, "to": to, "limit": min(limit, 1000)}}))
+    body: dict[str, Any] = {"limit": max(1, min(limit, 1000)),
+                            "filter": {"logistic_return_date": {"time_from": since, "time_to": to}}}
+    if last_id:
+        body["last_id"] = last_id
+    return _fmt(await _call("/v1/returns/list", body))
 
 
 @mcp.tool()
-async def reviews_list(status: str = "", limit: int = 50) -> str:
-    """Список отзывов (v2/review/list). status: UNREAD, NOT_COMMENTED, ALL или пусто."""
-    body: dict[str, Any] = {"limit": max(1, min(limit, 100)), "offset": 0}
-    if status:
-        body["filter"] = {"status": [status]}
+async def reviews_list(status: str = "ALL", limit: int = 50, last_id: str = "", sort_dir: str = "ASC") -> str:
+    """Список отзывов (v2/review/list). status: ALL, NEW, VIEWED, PROCESSED. limit 20–100.
+    Пагинация: передавайте last_id из ответа, пока has_next=true."""
+    body: dict[str, Any] = {"limit": max(20, min(limit, 100)),
+                            "filters": {"status": status if status else "ALL"},
+                            "sort_dir": sort_dir}
+    if last_id:
+        body["last_id"] = last_id
     return _fmt(await _call("/v2/review/list", body))
 
 
 # -------------------- склады, кластеры, поставки FBO --------------------
 
 @mcp.tool()
-async def warehouse_list() -> str:
-    """Список складов продавца и Ozon (v2/warehouse/list)."""
-    return _fmt(await _call("/v2/warehouse/list", {}))
+async def warehouse_list(cursor: str = "") -> str:
+    """Список складов продавца и Ozon (v2/warehouse/list). Пагинация: передавайте cursor из ответа."""
+    body: dict[str, Any] = {"limit": 200}
+    if cursor:
+        body["cursor"] = cursor
+    return _fmt(await _call("/v2/warehouse/list", body))
 
 
 @mcp.tool()
@@ -388,39 +453,59 @@ async def cluster_list() -> str:
 
 
 @mcp.tool()
-async def supply_orders_list(status: str = "") -> str:
-    """Список заявок на поставку на склад Ozon (v3/supply-order/list). status: например CREATED,
-    IN_PROGRES, ARRIVED, CLOSED; пусто — все."""
-    body: dict[str, Any] = {"filter": {"kind": "DIRECT"}, "limit": 100}
-    if status:
-        body["filter"]["status"] = status
+async def supply_orders_list(states: Optional[list[str]] = None, sort_by: str = "ORDER_STATE_UPDATED_AT",
+                             sort_dir: str = "DESC", limit: int = 100, last_id: str = "") -> str:
+    """Список заявок на поставку на склад Ozon (v3/supply-order/list). states — например CREATED,
+    IN_PROGRES, ARRIVED, CLOSED (пусто — все); sort_by: ORDER_CREATION, ORDER_STATE_UPDATED_AT,
+    TIMESLOT_FROM_UTC, TIMESLOT_FROM_LOCAL. Пагинация: last_id из ответа."""
+    f: dict[str, Any] = {}
+    if states:
+        f["states"] = states
+    body: dict[str, Any] = {"filter": f, "limit": max(1, min(limit, 100)),
+                            "sort_by": sort_by, "sort_dir": sort_dir}
+    if last_id:
+        body["last_id"] = last_id
     return _fmt(await _call("/v3/supply-order/list", body))
 
 
 @mcp.tool()
-async def supply_order_details(supply_order_id: str) -> str:
-    """Подробная информация о заявке на поставку (v1/supply-order/details)."""
-    return _fmt(await _call("/v1/supply-order/details", {"supply_order_id": supply_order_id}))
+async def supply_order_details(supply_order_id: int) -> str:
+    """Подробная информация о заявке на поставку (v1/supply-order/details). supply_order_id — число."""
+    return _fmt(await _call("/v1/supply-order/details", {"order_id": int(supply_order_id)}))
 
 
 @mcp.tool()
-async def supply_draft_create(warehouse_ids: list[int], items: list[dict],
-                              supply_type: str = "DIRECT") -> str:
+async def supply_draft_create(macrolocal_cluster_id: int, items: list[dict],
+                              deletion_sku_mode: str = "FULL", supply_type: str = "DIRECT",
+                              seller_warehouse_id: int = 0, dropoff_warehouse_id: int = 0,
+                              dropoff_warehouse_type: str = "CROSS_DOCK",
+                              delivery_type: str = "DROPOFF") -> str:
     """[ИЗМЕНЯЕТ ДАННЫЕ] Создать черновик заявки на поставку (v1/draft/direct/create для DIRECT,
     v1/draft/crossdock/create для CROSSDOCK).
-    items: [{"sku": int, "quantity": int, "target_warehouse_ids": [int]}]. warehouse_ids — склады-получатели
-    из cluster_list. Возвращает draft_id — используйте его в supply_draft_info."""
-    body = {"type": supply_type, "warehouses": [{"warehouse_id": w} for w in warehouse_ids],
-            "items": [{"sku": i.get("sku"), "quantity": i.get("quantity", 1),
-                       "target_warehouse_ids": i.get("target_warehouse_ids", warehouse_ids)} for i in items]}
-    path = "/v1/draft/crossdock/create" if supply_type == "CROSSDOCK" else "/v1/draft/direct/create"
+    macrolocal_cluster_id — из cluster_list (поле macrolocal_cluster_id у кластера).
+    items: [{"sku": int, "quantity": int}]. deletion_sku_mode: FULL или PARTIAL.
+    Для CROSSDOCK заполните seller_warehouse_id (ваш склад) и dropoff_warehouse_id (склад Ozon);
+    dropoff_warehouse_type: DELIVERY_POINT, SORTING_CENTER, CROSS_DOCK, ORDERS_RECEIVING_POINT, FULL_FILLMENT;
+    delivery_type: DROPOFF или PICKUP. Возвращает draft_id — используйте его в supply_draft_info."""
+    cluster_info = {"items": [{"sku": int(i.get("sku", 0)), "quantity": int(i.get("quantity", 1))} for i in items],
+                    "macrolocal_cluster_id": int(macrolocal_cluster_id)}
+    body: dict[str, Any] = {"cluster_info": cluster_info, "deletion_sku_mode": deletion_sku_mode}
+    if supply_type == "CROSSDOCK":
+        body["delivery_info"] = {
+            "drop_off_warehouse": {"warehouse_id": int(dropoff_warehouse_id),
+                                   "warehouse_type": dropoff_warehouse_type},
+            "seller_warehouse_id": int(seller_warehouse_id),
+            "type": delivery_type}
+        path = "/v1/draft/crossdock/create"
+    else:
+        path = "/v1/draft/direct/create"
     return _fmt(await _call(path, body))
 
 
 @mcp.tool()
-async def supply_draft_info(draft_id: str) -> str:
-    """Информация о черновике заявки на поставку (v2/draft/create/info)."""
-    return _fmt(await _call("/v2/draft/create/info", {"draft_id": draft_id}))
+async def supply_draft_info(draft_id: int) -> str:
+    """Информация о черновике заявки на поставку (v2/draft/create/info). draft_id — число."""
+    return _fmt(await _call("/v2/draft/create/info", {"draft_id": int(draft_id)}))
 
 
 # -------------------- акции и промо --------------------
@@ -428,44 +513,48 @@ async def supply_draft_info(draft_id: str) -> str:
 @mcp.tool()
 async def actions_list() -> str:
     """Список акций Ozon (v1/actions, GET)."""
-    return _fmt(await _call("/v1/actions"))
+    return _fmt(await _call("/v1/actions", method="GET"))
 
 
 @mcp.tool()
-async def seller_actions_list() -> str:
-    """Список акций, созданных продавцом (v1/seller-actions/list)."""
-    return _fmt(await _call("/v1/seller-actions/list", {}))
+async def seller_actions_list(limit: int = 100) -> str:
+    """Список акций, созданных продавцом (v1/seller-actions/list). Пагинация: offset."""
+    return _fmt(await _call("/v1/seller-actions/list",
+                            {"limit": max(1, min(limit, 1000)), "offset": 0}))
 
 
 # -------------------- чаты, категории --------------------
 
 @mcp.tool()
-async def chats_list(limit: int = 50) -> str:
-    """Список чатов с покупателями (v3/chat/list)."""
-    return _fmt(await _call("/v3/chat/list", {"filter": {"limit": max(1, min(limit, 100))}}))
+async def chats_list(limit: int = 50, cursor: str = "") -> str:
+    """Список чатов с покупателями (v3/chat/list). Пагинация: передавайте cursor из ответа."""
+    body: dict[str, Any] = {"limit": max(1, min(limit, 100)), "filter": {"chat_status": "ALL"}}
+    if cursor:
+        body["cursor"] = cursor
+    return _fmt(await _call("/v3/chat/list", body))
 
 
 @mcp.tool()
-async def chat_history(chat_id: str, limit: int = 50) -> str:
-    """История чата (v3/chat/history)."""
-    return _fmt(await _call("/v3/chat/history", {"filter": {"chat_id": chat_id, "limit": max(1, min(limit, 1000))}}))
+async def chat_history(chat_id: str, limit: int = 50, from_message_id: int = 0) -> str:
+    """История чата (v3/chat/history). Пагинация: передавайте from_message_id из ответа."""
+    body: dict[str, Any] = {"chat_id": chat_id, "limit": max(1, min(limit, 1000))}
+    if from_message_id:
+        body["from_message_id"] = from_message_id
+    return _fmt(await _call("/v3/chat/history", body))
 
 
 @mcp.tool()
-async def category_tree(category_id: int = 0, type_name: str = "") -> str:
-    """Дерево категорий и типов товаров (v1/description-category/tree). category_id=0 — корень."""
-    body: dict[str, Any] = {"language": "RU"}
-    if category_id: body["category_id"] = [category_id]
-    if type_name: body["type_name"] = [type_name]
-    return _fmt(await _call("/v1/description-category/tree", body))
+async def category_tree(language: str = "RU") -> str:
+    """Дерево категорий и типов товаров (v1/description-category/tree). language: RU, DEFAULT и др."""
+    return _fmt(await _call("/v1/description-category/tree", {"language": language}))
 
 
 @mcp.tool()
-async def category_attributes(category_id: int, type_name: str) -> str:
+async def category_attributes(category_id: int, type_id: int) -> str:
     """Список характеристик категории для создания товара (v1/description-category/attribute).
-    type_name — точное название типа из category_tree."""
+    category_id — description_category_id и type_id — целые числа из category_tree."""
     return _fmt(await _call("/v1/description-category/attribute",
-                            {"category_id": [category_id], "type_name": [type_name], "language": "RU"}))
+                            {"description_category_id": category_id, "type_id": type_id, "language": "RU"}))
 
 
 # -------------------- универсальный вызов --------------------
@@ -483,7 +572,7 @@ async def ozon_api_call(path: str, payload: Optional[dict] = None, method: str =
         pool = sorted(set(candidates) | set(close))[:10] or \
                [k for k in list(ENDPOINTS)[:10]]
         return f"Метод не найден: {key}. Возможные совпадения:\n" + "\n".join(pool)
-    data = await _call(path, payload)
+    data = await _call(path, payload if method.upper() != "GET" else None, method=method)
     return _fmt(data)
 
 

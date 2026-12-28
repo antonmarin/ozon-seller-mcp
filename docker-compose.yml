@@ -8,7 +8,7 @@ services:
     ports:
       # только loopback: make verify с дефолтным MCP_URL работает и за Traefik,
       # снаружи порт закрыт — Traefik ходит по внутренней сети docker
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     command: ["--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8000"]
     healthcheck:
       # Полный initialize-запрос к /mcp с Bearer-токеном из окружения контейнера:
