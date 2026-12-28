@@ -27,6 +27,13 @@ from typing import Any, Optional
 
 import httpx
 from mcp.server.fastmcp import FastMCP
+try:
+    # >= 1.21: защита от DNS rebinding; у нас свой слой Bearer-аутентификации,
+    # поэтому отключаем её явно (см. README)
+    from mcp.server.transport_security import TransportSecuritySettings
+except ImportError:  # pragma: no cover
+    TransportSecuritySettings = None
+from starlette.responses import JSONResponse
 
 BASE_URL = os.getenv("OZON_API_URL", "https://api-seller.ozon.ru").rstrip("/")
 MAX_CHARS = int(os.getenv("OZON_MAX_CHARS", "80000"))
@@ -116,7 +123,6 @@ class BearerAuthMiddleware:
         headers = dict(scope.get("headers", []))
         supplied = headers.get(b"authorization", b"")
         if not hmac.compare_digest(supplied, self.expected):
-            from starlette.responses import JSONResponse
             response = JSONResponse({"error": "Unauthorized"}, status_code=401)
             await response(scope, receive, send)
             return
@@ -133,8 +139,14 @@ async def lifespan(_app):
         await client.aclose()
 
 
+_security_kwargs = (
+    {"transport_security": TransportSecuritySettings(enable_dns_rebinding_protection=False)}
+    if TransportSecuritySettings is not None
+    else {}
+)
 mcp = FastMCP(
     "ozon-seller",
+    **_security_kwargs,
     instructions=(
         "Сервер Ozon Seller API. Инструменты read-only безопасны; инструменты, меняющие данные, "
         "помечены в описании [ИЗМЕНЯЕТ ДАННЫЕ] — подтверждайте изменения у пользователя перед вызовом. "
