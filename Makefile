@@ -11,6 +11,9 @@ endif
 # Имя образа: используется и локально, и для публикации (Docker Hub или приватный реестр)
 IMAGE_TAG?=antonmarin/ozon-seller-mcp:latest
 PORT?=8000
+# URL для make verify: прямой порт контейнера или публичный адрес за reverse proxy
+#   make verify MCP_URL=https://mcp.example.com/mcp
+MCP_URL?=http://127.0.0.1:$(PORT)/mcp
 
 .PHONY: help
 help: #? показать список команд
@@ -62,9 +65,9 @@ token: #? сгенерировать новый MCP_API_KEY и подсказа�
 check: #? проверить ключи и связь с Ozon (реальный вызов /v1/seller/info)
 	docker run --rm -e OZON_CLIENT_ID=$(OZON_CLIENT_ID) -e OZON_API_KEY=$(OZON_API_KEY) $(IMAGE_TAG) --check
 
-verify: #? smoke-тест запущенного HTTP-сервера: без токена 401, с токеном 200
+verify: #? smoke-тест HTTP-сервера: без токена 401, с токеном 200 (URL задаётся MCP_URL, по умолчанию 127.0.0.1:$(PORT))
 	@if [ -z '$(MCP_API_KEY)' ]; then echo 'MCP_API_KEY не задан — сгенерируйте его (make token) и добавьте в .env'; exit 1; fi
-	@bash -c 'URL=http://127.0.0.1:$(PORT)/mcp; \
+	@bash -c 'URL=$(MCP_URL); \
 	BODY="{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-03-26\",\"capabilities\":{},\"clientInfo\":{\"name\":\"make\",\"version\":\"0\"}}}"; \
 	code1=$$(curl -s -o /dev/null -w "%{http_code}" -X POST $$URL -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d "$$BODY"); \
 	code2=$$(curl -s -o /dev/null -w "%{http_code}" -X POST $$URL -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "Authorization: Bearer $(MCP_API_KEY)" -d "$$BODY"); \
