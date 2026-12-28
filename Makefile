@@ -41,15 +41,19 @@ COLOR_RED="\\033[31m"
 
 # execute helpers
 
-build: #? собрать docker-образ (с рекомендациями docker scout)
-	docker build -t $(IMAGE_TAG) -f Dockerfile .
+# PLATFORM — архитектура для локального образа; по умолчанию под сервер (amd64)
+# (сборка через QEMU эмуляцию: на Docker Desktop работает из коробки,
+#  на Linux-хосте может понадобиться docker run --privileged tonistiigi/binfmt --install amd64)
+PLATFORM?=linux/amd64
+
+build: #? собрать локальный образ под PLATFORM (по умолчанию linux/amd64 — под сервер) + scout
+	docker buildx build --platform $(PLATFORM) -t $(IMAGE_TAG) --load .
 	docker scout recommendations $(IMAGE_TAG)
 
 PUBLIC_IMAGE_TAG=$(DOCKER_REPO_HOST)/$(IMAGE_TAG)
-publish: #? залогиниться в реестр из .env (DOCKER_REPO_*) и запушить образ
+publish: #? собрать и запушить multi-arch образ (amd64+arm64) через buildx; DOCKER_REPO_* — из .env
 	@echo $(DOCKER_REPO_PASS) | docker login -u $(DOCKER_REPO_LOGIN) --password-stdin $(DOCKER_REPO_HOST)
-	docker image tag $(IMAGE_TAG) $(PUBLIC_IMAGE_TAG)
-	docker push $(PUBLIC_IMAGE_TAG)
+	docker buildx build --platform linux/amd64,linux/arm64 -t $(PUBLIC_IMAGE_TAG) --push .
 
 # --- запуск ---
 

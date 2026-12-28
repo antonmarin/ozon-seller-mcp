@@ -127,6 +127,42 @@ docker tag antonmarin/ozon-seller-mcp:latest ghcr.io/antonmarin/ozon-seller-mcp:
 docker push ghcr.io/antonmarin/ozon-seller-mcp:1.0.0
 ```
 
+### Multi-arch образ (amd64 + arm64)
+
+Образ по умолчанию собирается под архитектуру машины, где выполнялся `docker build`.
+Если build был на Apple Silicon, а сервер amd64 — pull упадёт с
+`no matching manifest for linux/amd64`. База `python:3.12-slim` multi-arch, поэтому
+Dockerfile менять не нужно — достаточно собирать через buildx сразу под обе платформы:
+
+```bash
+# локально (один раз настроить builder):
+docker buildx create --name multi --driver docker-container --bootstrap
+docker buildx use multi
+
+# собрать и запушить обе платформы (или make publish при DOCKER_REPO_* в .env):
+docker buildx build --platform linux/amd64,linux/arm64 -t antonmarin/ozon-seller-mcp:latest --push .
+```
+
+В CI (GitHub Actions) — два action'а перед build-push:
+
+```yaml
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: docker.io, username: ${{ secrets.DOCKER_USER }}, password: ${{ secrets.DOCKER_PASS }} }
+      - uses: docker/build-push-action@v6
+        with:
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: antonmarin/ozon-seller-mcp:latest,antonmarin/ozon-seller-mcp:1.0.0
+```
+
+Заметки:
+- локальный `make build` собирает сразу под архитектуру сервера (`PLATFORM?=linux/amd64`) —
+  поведение совпадает с продом ещё до публикации;
+- QEMU-эмуляция arm64 медленная; для ускорения — матрица джоб (amd64/arm64 на нативных
+  раннерах) с последующим слиянием манифестов (`buildx imagetools create`).
+
 **Вариант 3 — без реестра:**
 
 ```bash
@@ -149,12 +185,12 @@ reverse-прокси (caddy: пара строк конфига с автома�
 
 | Таргет | Что делает |
 |---|---|
-| `make build` | собрать образ `antonmarin/ozon-seller-mcp:latest` |
+| `make build` | собрать локальный образ под `PLATFORM` (по умолчанию `linux/amd64` — архитектура сервера) и показать рекомендации `docker scout` |
 | `make run` | stdio-режим для Claude Desktop / Cursor |
 | `make check` | проверить ключи и связь с Ozon (`--check`) |
 | `make verify` | smoke-тест запущенного HTTP-сервера (401 без токена / 200 с токеном) |
 | `make token` | сгенерировать `MCP_API_KEY` |
-| `make publish` | залогиниться в реестр из `.env` (`DOCKER_REPO_*`) и запушить образ |
+| `make publish` | собрать и запушить multi-arch образ (amd64+arm64) через buildx (`DOCKER_REPO_*` из `.env`) |
 | `make inspector` | открыть MCP Inspector для интерактивной проверки |
 
 ## Проверка работоспособности
