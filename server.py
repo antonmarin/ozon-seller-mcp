@@ -48,7 +48,10 @@ _state: dict[str, Any] = {"client": None}
 
 
 def _client() -> httpx.AsyncClient:
-    if _state["client"] is None:
+    # клиенет живёт на весь процесс: если lifespan текущей MCP-сессии его закрыл,
+    # пересоздаём при следующем обращении (сессии FastMCP в streamable-http
+    # завершаются по idle-таймауту и забирают клиент с собой)
+    if _state["client"] is None or getattr(_state["client"], "is_closed", False):
         _state["client"] = httpx.AsyncClient(
             base_url=BASE_URL,
             timeout=httpx.Timeout(120.0),
@@ -67,6 +70,12 @@ async def _call(path: str, payload: dict | None = None) -> Any:
     for attempt in range(RETRY_MAX + 1):
         try:
             resp = await client.post(path, json=payload if payload is not None else {})
+        except RuntimeError as e:
+            if "client has been closed" in str(e) and attempt < RETRY_MAX:
+                _state["client"] = None
+                client = _client()
+                continue
+            raise RuntimeError(f"Ошибка сети при запросе {path}: {e!r}")
         except httpx.HTTPError as e:
             raise RuntimeError(f"Ошибка сети при запросе {path}: {e!r}")
         if resp.status_code == 429 and attempt < RETRY_MAX:
@@ -133,10 +142,9 @@ class BearerAuthMiddleware:
 
 @asynccontextmanager
 async def lifespan(_app):
+    # NB: в streamable-http этот lifespan отрабатывает на КАЖДУЮ MCP-сессию,
+    # поэтому общий httpx-клиент здесь не закрываем — он умрёт вместе с процессом
     yield
-    client = _state["client"]
-    if client is not None:
-        await client.aclose()
 
 
 _security_kwargs = (
