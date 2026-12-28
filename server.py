@@ -122,6 +122,12 @@ def _dates(days: int = 30) -> tuple[str, str]:
     return (now - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%S.000Z"), now.strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 
+def _day_dates(days: int = 30) -> tuple[str, str]:
+    """Даты в формате YYYY-MM-DD без времени — для API, требующих только дату (finance/balance и т.п.)."""
+    now = datetime.now(timezone.utc)
+    return (now - timedelta(days=days)).strftime("%Y-%m-%d"), now.strftime("%Y-%m-%d")
+
+
 class BearerAuthMiddleware:
     """Требует заголовок Authorization: Bearer <MCP_API_KEY> для всех HTTP-запросов."""
 
@@ -348,9 +354,10 @@ async def posting_info(posting_number: str) -> str:
     except RuntimeError as e:
         if "404" not in str(e):
             raise
+        since, to = _dates(30)
         fbo = await _call("/v3/posting/fbo/list",
-                          {"filter": {"posting_numbers": [posting_number]}, "limit": 1,
-                           "with": {"analytics_data": True, "financial_data": True}})
+                          {"filter": {"posting_numbers": [posting_number], "since": since, "to": to},
+                           "limit": 1, "with": {"analytics_data": True, "financial_data": True}})
         return _fmt(fbo)
 
 
@@ -378,8 +385,9 @@ async def finance_transactions(days: int = 7, operation_type: str = "", page: in
 
 @mcp.tool()
 async def finance_balance(days: int = 7) -> str:
-    """Баланс счёта продавца (v1/finance/balance) на дату days дней назад (окно не более 30 дней)."""
-    from_date, _to = _dates(min(max(days, 0), 30))
+    """Баланс счёта продавца (v1/finance/balance) на дату days дней назад (окно не более 30 дней).
+    Дата передаётся строго в формате YYYY-MM-DD без времени."""
+    from_date, _to = _day_dates(min(max(days, 0), 30))
     return _fmt(await _call("/v1/finance/balance",
                             {"date_from": from_date, "date_to": from_date}))
 
@@ -452,16 +460,22 @@ async def cluster_list() -> str:
     return _fmt(await _call("/v2/cluster/list", {}))
 
 
+SUPPLY_ORDER_ACTIVE_STATES = ["DATA_FILLING", "READY_TO_SUPPLY", "ACCEPTED_AT_SUPPLY_WAREHOUSE",
+                              "IN_TRANSIT", "ACCEPTANCE_AT_STORAGE_WAREHOUSE"]
+
+
 @mcp.tool()
 async def supply_orders_list(states: Optional[list[str]] = None, sort_by: str = "ORDER_STATE_UPDATED_AT",
-                             sort_dir: str = "DESC", limit: int = 100, last_id: str = "") -> str:
-    """Список заявок на поставку на склад Ozon (v3/supply-order/list). states — например CREATED,
-    IN_PROGRES, ARRIVED, CLOSED (пусто — все); sort_by: ORDER_CREATION, ORDER_STATE_UPDATED_AT,
-    TIMESLOT_FROM_UTC, TIMESLOT_FROM_LOCAL. Пагинация: last_id из ответа."""
-    f: dict[str, Any] = {}
-    if states:
-        f["states"] = states
-    body: dict[str, Any] = {"filter": f, "limit": max(1, min(limit, 100)),
+                             sort_dir: str = "DESC", limit: int = 20, last_id: str = "") -> str:
+    """Список заявок на поставку на склад Ozon (v3/supply-order/list). states — обязателен, по умолчанию
+    активные стадии: DATA_FILLING, READY_TO_SUPPLY, ACCEPTED_AT_SUPPLY_WAREHOUSE, IN_TRANSIT,
+    ACCEPTANCE_AT_STORAGE_WAREHOUSE; также допустимы: REPORTS_CONFIRMATION_AWAITING, REPORT_REJECTED,
+    COMPLETED, REJECTED_AT_SUPPLY_WAREHOUSE, CANCELLED, OVERDUE. sort_by: ORDER_CREATION,
+    ORDER_STATE_UPDATED_AT, TIMESLOT_FROM_UTC, TIMESLOT_FROM_LOCAL; sort_dir ASC/DESC.
+    Пагинация: last_id из ответа."""
+    if not states:
+        states = SUPPLY_ORDER_ACTIVE_STATES
+    body: dict[str, Any] = {"filter": {"states": states}, "limit": max(1, min(limit, 100)),
                             "sort_by": sort_by, "sort_dir": sort_dir}
     if last_id:
         body["last_id"] = last_id
@@ -544,9 +558,28 @@ async def chat_history(chat_id: str, limit: int = 50, from_message_id: int = 0) 
 
 
 @mcp.tool()
-async def category_tree(language: str = "RU") -> str:
-    """Дерево категорий и типов товаров (v1/description-category/tree). language: RU, DEFAULT и др."""
-    return _fmt(await _call("/v1/description-category/tree", {"language": language}))
+async def category_tree(language: str = "RU", category_id: int = 0) -> str:
+    """Дерево категорий и типов товаров (v1/description-category/tree). language: RU, DEFAULT и др.
+    Полное дерево ~1,3 МБ и обрезается лимитом ответа. Чтобы получить ветку целиком,
+    вызовите повторно с category_id (description_category_id) из первого ответа."""
+    data = await _call("/v1/description-category/tree", {"language": language})
+
+    def find(node: dict) -> dict | None:
+        if node.get("description_category_id") == category_id:
+            return node
+        for ch in node.get("children") or []:
+            found = find(ch)
+            if found is not None:
+                return found
+        return None
+
+    if category_id:
+        for root in data.get("result", []):
+            found = find(root)
+            if found is not None:
+                return _fmt({"result": [found]})
+        return _fmt({"result": [], "note": f"категория {category_id} не найдена в дереве (language={language})"})
+    return _fmt(data)
 
 
 @mcp.tool()
