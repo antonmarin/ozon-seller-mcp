@@ -1,4 +1,4 @@
-"""MCP-сервер для Ozon Seller API (v3.21).
+"""MCP-сервер для Ozon Seller API (v3.22).
 
 Запуск:  python server.py                      # stdio (для Claude Desktop, Cursor и т.п.)
          python server.py --transport streamable-http --host 0.0.0.0 --port 8000
@@ -258,10 +258,10 @@ async def seller_rating_summary() -> str:
 
 @mcp.tool()
 async def products_list(last_id: str = "", offer_ids: Optional[list[str]] = None,
-                        product_ids: Optional[Union[int, str, list[Union[int, str]]]] = None,
+                        product_ids: Optional[Union[int, str, list[int], list[str]]] = None,
                         visibility: str = "ALL") -> str:
     """Список товаров (v3/product/list). Повторяйте вызовы с last_id из ответа, пока has_next=true.
-    product_ids можно передавать числом, строкой с запятыми или списком — сервер сам приведёт к нужному виду."""
+    product_ids можно передавать числом, строкой с запятыми или списком (все элементы — числа или все строки, не смешивать) — сервер сам приведёт к нужному виду."""
     body: dict[str, Any] = {"limit": 1000}
     f: dict[str, Any] = {"visibility": visibility}
     if last_id:
@@ -276,11 +276,11 @@ async def products_list(last_id: str = "", offer_ids: Optional[list[str]] = None
 
 
 @mcp.tool()
-async def product_info(product_ids: Optional[Union[int, str, list[Union[int, str]]]] = None,
-                       skus: Optional[Union[int, str, list[Union[int, str]]]] = None,
+async def product_info(product_ids: Optional[Union[int, str, list[int], list[str]]] = None,
+                       skus: Optional[Union[int, str, list[int], list[str]]] = None,
                        offer_ids: Optional[list[str]] = None) -> str:
     """Подробная информация о товарах по их идентификаторам (v3/product/info/list).
-    product_ids/skus можно передавать числом, строкой с запятыми или списком — сервер сам приведёт к нужному виду."""
+    product_ids/skus можно передавать числом, строкой с запятыми или списком (все элементы — числа или все строки, не смешивать) — сервер сам приведёт к нужному виду."""
     body: dict[str, Any] = {}
     pids = _id_list(product_ids, "product_ids")
     sks = _id_list(skus, "skus")
@@ -291,7 +291,7 @@ async def product_info(product_ids: Optional[Union[int, str, list[Union[int, str
 
 
 @mcp.tool()
-async def product_attributes(skus: Optional[Union[int, str, list[Union[int, str]]]] = None,
+async def product_attributes(skus: Optional[Union[int, str, list[int], list[str]]] = None,
                              product_id: int = 0) -> str:
     """Характеристики товаров (v4/product/info/attributes). Передайте skus (число, строка с запятыми или список SKU) или один product_id."""
     fl: dict[str, Any] = {"limit": 1000}
@@ -309,7 +309,7 @@ async def product_attributes(skus: Optional[Union[int, str, list[Union[int, str]
 
 @mcp.tool()
 async def product_prices(offer_ids: Optional[list[str]] = None,
-                         product_ids: Optional[Union[int, str, list[Union[int, str]]]] = None,
+                         product_ids: Optional[Union[int, str, list[int], list[str]]] = None,
                          last_id: str = "") -> str:
     """Цены товаров: цена, старая цена, маркет, доступность (v5/product/info/prices).
     Пагинация: передавайте cursor из ответа. product_ids — число, строка с запятыми или список."""
@@ -325,10 +325,10 @@ async def product_prices(offer_ids: Optional[list[str]] = None,
 
 @mcp.tool()
 async def product_stocks(offer_ids: Optional[list[str]] = None,
-                         product_ids: Optional[Union[int, str, list[Union[int, str]]]] = None,
+                         product_ids: Optional[Union[int, str, list[int], list[str]]] = None,
                          visibility: str = "ALL", limit: int = 1000, cursor: str = "") -> str:
     """Остатки товаров (v4/product/info/stocks): available, reserved, concealed и др.
-    Укажите offer_ids и/или product_ids. product_ids — число, строка с запятыми или список — сервер сам приведёт к нужному виду.
+    Укажите offer_ids и/или product_ids. product_ids — число, строка с запятыми или список (все элементы — числа или все строки, не смешивать) — сервер сам приведёт к нужному виду.
     visibility: ALL/VISIBLE/INVISIBLE/EMPTY_STOCK/ARCHIVED и др.
     Пагинация: передавайте cursor из ответа, пока has_next=true."""
     f: dict[str, Any] = {"visibility": visibility}
@@ -342,9 +342,9 @@ async def product_stocks(offer_ids: Optional[list[str]] = None,
 
 
 @mcp.tool()
-async def stocks_by_warehouse_fbo(skus: Union[int, str, list[Union[int, str]]]) -> str:
+async def stocks_by_warehouse_fbo(skus: Union[int, str, list[int], list[str]]) -> str:
     """Остатки FBO по складам Ozon для SKU (v1/product/info/stocks-by-warehouse/fbo).
-    skus — число, строка с запятыми или список — сервер сам приведёт к нужному виду.
+    skus — число, строка с запятыми или список (все элементы — числа или все строки, не смешивать) — сервер сам приведёт к нужному виду.
     Пагинация: передавайте cursor из ответа."""
     return _fmt(await _call("/v1/product/info/stocks-by-warehouse/fbo", {"limit": 1000, "skus": _id_list(skus, "skus")}))
 

@@ -279,6 +279,10 @@ rebinding — она отбивает запросы с «чужим» заго�
 
 ## Журнал изменений
 
+### v3.22 (29.12.2026)
+- Починен баг валидации array-of-int: параметры-списки идентификаторов (`skus`/`product_ids` в products_list, product_info, product_attributes, product_prices, product_stocks, stocks_by_warehouse_fbo) теперь `Union[int, str, list[int], list[str]]` — pydantic/FastMCP больше не генерирует вложенный anyOf внутри items массива, из-за которого платформа отклоняла вызовы с массивами целых («does not match any anyOf variant»). Ранее работали только скаляры (число, строка с запятыми) и массивы строк.
+- Проверено: py_compile, 37 тулов, схемы всех тулов без anyOf внутри items, валидация list[int]/list[str]/int/str для всех 6 тулов.
+
 ### v3.21 (29.12.2026)
 - Новый read-only тул `discounts_task_list` — заявки покупателей на скидку (POST /v2/actions/discounts-task/list): status ALL/NEW/APPROVED/DECLINED, limit только 5/10/15/20/30/50 (невалидное значение возвращает подсказку, а не 400 от Ozon), пагинация через last_id. В докстринге зафиксировано: email/имя/фамилия в заявке — это сотрудник продавца, обработавший заявку (подтверждено swagger), а не покупатель.
 - Докстринг `ozon_api_call` и README: универсальный вызов явно помечен как крайнее средство — сначала специализированные тула и find_endpoint.
