@@ -1,4 +1,4 @@
-"""MCP-сервер для Ozon Seller API (v3.19).
+"""MCP-сервер для Ozon Seller API (v3.21).
 
 Запуск:  python server.py                      # stdio (для Claude Desktop, Cursor и т.п.)
          python server.py --transport streamable-http --host 0.0.0.0 --port 8000
@@ -623,6 +623,34 @@ async def seller_actions_list(limit: int = 100) -> str:
                             {"limit": max(1, min(limit, 1000)), "offset": 0}))
 
 
+# -------------------- заявки покупателей на скидку --------------------
+
+DISCOUNT_TASK_STATUSES = ("ALL", "NEW", "APPROVED", "DECLINED")
+DISCOUNT_TASK_LIMITS = (5, 10, 15, 20, 30, 50)
+
+
+@mcp.tool()
+async def discounts_task_list(status: str = "ALL", limit: int = 50, last_id: int = 0) -> str:
+    """Заявки покупателей на скидку (v2/actions/discounts-task/list). Read-only.
+    status: ALL/NEW/APPROVED/DECLINED (по умолчанию ALL). limit — только 5/10/15/20/30/50.
+    Пагинация: повторяйте вызовы, передавая last_id (id последней заявки из ответа),
+    пока заявки не закончатся.
+    ВАЖНО: поля email/first_name/last_name/patronymic — это сотрудник продавца,
+    ОБРАБОТАВШИЙ заявку (одобривший/отклонивший/предложивший цену), а НЕ покупатель.
+    Покупатель в ответе анонимен."""
+    status = (status or "ALL").upper()
+    if status not in DISCOUNT_TASK_STATUSES:
+        return f"status должен быть одним из {', '.join(DISCOUNT_TASK_STATUSES)}, получено: {status!r}"
+    if limit not in DISCOUNT_TASK_LIMITS:
+        nearest = min(DISCOUNT_TASK_LIMITS, key=lambda x: abs(x - limit))
+        return (f"limit должен быть одним из {', '.join(map(str, DISCOUNT_TASK_LIMITS))} "
+                f"(Ozon не принимает другие значения; ближайшее к {limit} — {nearest}).")
+    body: dict[str, Any] = {"status": status, "limit": limit}
+    if last_id:
+        body["last_id"] = int(last_id)
+    return _fmt(await _call("/v2/actions/discounts-task/list", body))
+
+
 # -------------------- чаты, категории --------------------
 
 @mcp.tool()
@@ -681,6 +709,9 @@ async def category_attributes(category_id: int, type_id: int) -> str:
 @mcp.tool()
 async def ozon_api_call(path: str, payload: Optional[dict] = None, method: str = "POST") -> str:
     """Универсальный вызов любого метода Ozon Seller API из справочника endpoints.json.
+    КРАЙНЕЕ СРЕДСТВО: сначала ищите подходящий специализированный инструмент этого сервера
+    (или find_endpoint по названию метода) — ozon_api_call используйте, только если
+    подходящего тула нет.
     path — точный путь, например "/v2/posting/fbs/get-by-barcode"; method — GET или POST.
     Если метод не найден, вернутся ближайшие совпадения. Внимание: не забывайте, что методы
     вида /v1/product/import, /v2/products/stocks и другие меняют данные."""
