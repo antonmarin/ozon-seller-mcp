@@ -12,9 +12,10 @@ MCP-сервер (Model Context Protocol) для Ozon Seller API. Позволя
 - `fbo_postings_list`, `fbs_postings_list`, `posting_info` — отправления
 - `finance_totals`, `finance_transactions`, `finance_balance` — транзакции и баланс
 - `analytics_data`, `stocks_analytics` — аналитика продаж и остатков
+- `local_sale_items_clusters`, `local_sale_clusters_items` — локальность продаж по кластерам (заказы, индекс локальности, потери; [BETA] в Ozon)
 - `returns_list`, `reviews_list` — возвраты и отзывы
 - `warehouse_list`, `cluster_list` — склады и кластеры
-- `supply_orders_list`, `supply_order_details`, `supply_draft_info` — заявки на поставку
+- `supply_orders_list`, `supply_order_details`, `supply_order_bundle` (состав поставки), `supply_draft_info` — заявки на поставку
 - `actions_list`, `seller_actions_list` — акции
 - `discounts_task_list` — заявки покупателей на скидку (read-only)
 - `chats_list`, `chat_history` — чаты с покупателями
@@ -278,6 +279,15 @@ rebinding — она отбивает запросы с «чужим» заго�
 - API ограничивает частоту запросов; при HTTP 429 сервер повторяет запрос сам.
 
 ## Журнал изменений
+
+### v3.24 (31.12.2026)
+- Три новых read-only тула (пути сверены со swagger от 31.12):
+  - `local_sale_items_clusters` — POST `/v1/analytics/local-sale/items-clusters/info` [BETA]: локальность продаж товара по кластерам — фактические заказы (total_quantity/local_quantity), индекс локальности, потери Ozon с причинами (NO_SUPPLIES_TO_CLUSTER / MISSING_ITEMS_IN_CLUSTER / FREQUENT_OUT_OF_STOCK). Замена прогнозным рекомендациям Ozon по кластерам (метод рекомендаций в API не существует). `skus` обязателен; пагинация через `offset`; сортировка sort_by (IMPACT_SHARE/LOCALITY/OVERPAYMENT_TOTAL/OVERPAYMENT_NON_LOCAL/OVERPAYMENT_DELTA) и sort_dir.
+  - `local_sale_clusters_items` — POST `/v1/analytics/local-sale/clusters-items/info` [BETA]: обратный срез (кластер → товары); `macrolocal_cluster_to_ids` обязателен, `skus` опционален.
+  - `supply_order_bundle` — POST `/v1/supply-order/bundle`: товарный состав поставки/заявки по bundle_id из supply_order_details (details сам состав не возвращает). limit 1–100, пагинация через last_id (SKU последнего элемента страницы).
+- Период у local-sale — `filter.period` (`from`/`to`, YYYY-MM-DD, верхняя граница может быть сегодняшним днём). Параметры-списки — только строки (Union[int, str, list[str]]), по правилу v3.23.
+- Валидация параметров локальная с подсказками (даты YYYY-MM-DD, enum-ы delivery_schema/sort_by/sort_dir/supply_period/overpayment_reasons/sort_field, лимиты 1–1000 и 1–100).
+- На проде проверены прямым ozon_api_call 31.12: оба local-sale метода и bundle работают (bundle: 10 шт СКА-ПЩПК-Б в заявке в Новосибирск).
 
 ### v3.23 (29.12.2026)
 - Уточнение фикса v3.22: массивы целых (`skus=[123]`, `product_ids=[123]`) отклоняются платформой даже с плоской схемой `items: integer`; массивы строк при этом проходят (проверено на проде 29.12: products_list(product_ids=["7043088222"]) OK). Валидатор платформы не принимает массивы чисел независимо от структуры items — вложенный anyOf ни при чём.

@@ -1,4 +1,4 @@
-"""MCP-сервер для Ozon Seller API (v3.23).
+"""MCP-сервер для Ozon Seller API (v3.24).
 
 Запуск:  python server.py                      # stdio (для Claude Desktop, Cursor и т.п.)
          python server.py --transport streamable-http --host 0.0.0.0 --port 8000
@@ -180,6 +180,34 @@ def _id_list(v: Any, name: str = "") -> list[int]:
                         raise ValueError(f"{name}: не могу разобрать идентификатор {x!r}") from None
             else:
                 raise ValueError(f"{name}: элемент {x!r} не похож на идентификатор")
+        return out
+    raise ValueError(f"{name}: ожидался список идентификаторов, получено {type(v).__name__}")
+
+
+def _str_list(v: Any, name: str = "") -> list[str]:
+    """Приводит параметр-идентификаторы (UUID, bundle_id) к списку str.
+
+    Принимает: строку (одно значение или с запятыми/точкой с запятой/пробелами),
+    список или кортеж из str/int/float. Для платформы параметры-списки строк безопасны."""
+    if v is None or v == "":
+        return []
+    if isinstance(v, bool):
+        raise ValueError(f"{name}: ожидался список идентификаторов, получено bool")
+    if isinstance(v, (int, float)):
+        return [str(int(v))]
+    if isinstance(v, str):
+        return [p for p in re.split(r"[,;\s]+", v.strip()) if p]
+    if isinstance(v, (list, tuple)):
+        out: list[str] = []
+        for x in v:
+            if isinstance(x, bool):
+                raise ValueError(f"{name}: элемент {x!r} не похож на идентификатор")
+            if isinstance(x, (int, float)):
+                out.append(str(int(x)))
+            elif isinstance(x, str) and x.strip():
+                out.append(x.strip())
+            else:
+                raise ValueError(f"{name}: не могу разобрать элемент {x!r}")
         return out
     raise ValueError(f"{name}: ожидался список идентификаторов, получено {type(v).__name__}")
 
@@ -490,6 +518,122 @@ async def analytics_data(date_from: str, date_to: str, metrics: list[str],
     return _fmt(await _call("/v1/analytics/data", body))
 
 
+LOCAL_SALE_SORT_BY = ("IMPACT_SHARE", "LOCALITY", "OVERPAYMENT_TOTAL", "OVERPAYMENT_NON_LOCAL", "OVERPAYMENT_DELTA")
+LOCAL_SALE_REASONS = ("NO_SUPPLIES_TO_CLUSTER", "MISSING_ITEMS_IN_CLUSTER", "FREQUENT_OUT_OF_STOCK")
+LOCAL_SALE_SUPPLY_PERIODS = ("ONE_WEEK", "TWO_WEEKS", "FOUR_WEEKS", "EIGHT_WEEKS")
+
+
+def _local_sale_body(date_from: str, date_to: str, skus, delivery_schema: str,
+                     macrolocal_cluster_to_ids, macrolocal_cluster_from_ids,
+                     overpayment_reasons, supply_period, limit: int, offset: int,
+                     sort_by: str, sort_dir: str, *, require_skus: bool, require_cluster_to: bool):
+    """Формирует тело запроса /v1/analytics/local-sale/*; при ошибке параметра возвращает строку-подсказку."""
+    for name, val in (("date_from", date_from), ("date_to", date_to)):
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", (val or "").strip()):
+            return f"{name}: ожидается дата в формате YYYY-MM-DD, получено: {val!r}"
+    delivery_schema = (delivery_schema or "ALL").upper()
+    if delivery_schema not in ("ALL", "FBO", "FBS"):
+        return f"delivery_schema: допустимые значения ALL/FBO/FBS, получено: {delivery_schema!r}"
+    sort_dir = (sort_dir or "DESC").upper()
+    if sort_dir not in ("ASC", "DESC"):
+        return f"sort_dir: допустимые значения ASC/DESC, получено: {sort_dir!r}"
+    sort_by = (sort_by or "").upper() or None
+    if sort_by and sort_by not in LOCAL_SALE_SORT_BY:
+        return f"sort_by: допустимые значения {', '.join(LOCAL_SALE_SORT_BY)}, получено: {sort_by!r}"
+    if supply_period:
+        supply_period = supply_period.strip().upper()
+        if supply_period not in LOCAL_SALE_SUPPLY_PERIODS:
+            return (f"supply_period: допустимые значения {', '.join(LOCAL_SALE_SUPPLY_PERIODS)}, "
+                    f"получено: {supply_period!r}")
+    if overpayment_reasons:
+        for reason in overpayment_reasons:
+            reason2 = str(reason).strip().upper()
+            if reason2 not in LOCAL_SALE_REASONS:
+                return (f"overpayment_reasons: допустимые значения {', '.join(LOCAL_SALE_REASONS)}, "
+                        f"получено: {reason!r}")
+    sku_list = _id_list(skus, "skus")
+    cluster_to = _id_list(macrolocal_cluster_to_ids, "macrolocal_cluster_to_ids")
+    cluster_from = _id_list(macrolocal_cluster_from_ids, "macrolocal_cluster_from_ids")
+    if require_skus and not sku_list:
+        return "skus: обязательный параметр — SKU товара (число, строка с запятыми или список строк)."
+    if require_cluster_to and not cluster_to:
+        return ("macrolocal_cluster_to_ids: обязательный параметр — id кластера доставки "
+                "(число, строка с запятыми или список строк; id — из cluster_list).")
+    filter_body: dict[str, Any] = {"period": {"from": date_from.strip(), "to": date_to.strip()},
+                                   "delivery_schema": delivery_schema}
+    if sku_list:
+        filter_body["skus"] = [str(s) for s in sku_list]
+    if cluster_to:
+        filter_body["macrolocal_cluster_to_ids"] = [str(c) for c in cluster_to]
+    if cluster_from:
+        filter_body["macrolocal_cluster_from_ids"] = [str(c) for c in cluster_from]
+    if overpayment_reasons:
+        filter_body["overpayment_reasons"] = [str(r).strip().upper() for r in overpayment_reasons]
+    if supply_period:
+        filter_body["supply_period"] = supply_period
+    body: dict[str, Any] = {"filter": filter_body, "limit": max(1, min(limit, 1000)), "offset": max(0, offset)}
+    if sort_by:
+        body["sort_by"] = sort_by
+        body["sort_dir"] = sort_dir
+    return body
+
+
+LOCAL_SALE_DOC = """Локальность продаж по кластерам [BETA]: фактические заказы, индекс локальности и потери —
+лучшая замена прогнозным рекомендациям Ozon.
+date_from/date_to — YYYY-MM-DD; date_to может быть сегодняшним днём.
+Пагинация: offset. sort_by: IMPACT_SHARE/LOCALITY/OVERPAYMENT_TOTAL/OVERPAYMENT_NON_LOCAL/OVERPAYMENT_DELTA;
+sort_dir ASC/DESC (по умолчанию DESC). delivery_schema: ALL/FBO/FBS.
+В ответе: macrolocal_cluster_to_id (сопоставьте с cluster_list), local_data {local_quantity, total_quantity, index},
+impact_share, overpayment {total, delta, non_local}, overpayment_reasons
+(NO_SUPPLIES_TO_CLUSTER — не было поставок в кластер; MISSING_ITEMS_IN_CLUSTER; FREQUENT_OUT_OF_STOCK).
+cluster id — из cluster_list (поле macrolocal_cluster_id)."""
+
+
+@mcp.tool()
+async def local_sale_items_clusters(date_from: str, date_to: str,
+                                    skus: Optional[Union[int, str, list[str]]] = None,
+                                    delivery_schema: str = "ALL",
+                                    macrolocal_cluster_to_ids: Optional[Union[int, str, list[str]]] = None,
+                                    macrolocal_cluster_from_ids: Optional[Union[int, str, list[str]]] = None,
+                                    overpayment_reasons: Optional[list[str]] = None,
+                                    supply_period: Optional[str] = None,
+                                    limit: int = 100, offset: int = 0,
+                                    sort_by: Optional[str] = None, sort_dir: str = "DESC") -> str:
+    """Локальность продаж ТОВАРА по кластерам (v1/analytics/local-sale/items-clusters/info) [BETA].
+    skus обязателен — список SKU (число, строка с запятыми или список строк; массивы целых
+    платформа не валидирует — передавайте строки).
+    """ + LOCAL_SALE_DOC
+    body = _local_sale_body(date_from, date_to, skus, delivery_schema, macrolocal_cluster_to_ids,
+                            macrolocal_cluster_from_ids, overpayment_reasons, supply_period,
+                            limit, offset, sort_by, sort_dir, require_skus=True, require_cluster_to=False)
+    if isinstance(body, str):
+        return body
+    return _fmt(await _call("/v1/analytics/local-sale/items-clusters/info", body))
+
+
+@mcp.tool()
+async def local_sale_clusters_items(date_from: str, date_to: str,
+                                    macrolocal_cluster_to_ids: Optional[Union[int, str, list[str]]] = None,
+                                    skus: Optional[Union[int, str, list[str]]] = None,
+                                    delivery_schema: str = "ALL",
+                                    macrolocal_cluster_from_ids: Optional[Union[int, str, list[str]]] = None,
+                                    overpayment_reasons: Optional[list[str]] = None,
+                                    supply_period: Optional[str] = None,
+                                    limit: int = 100, offset: int = 0,
+                                    sort_by: Optional[str] = None, sort_dir: str = "DESC") -> str:
+    """Локальность продаж КЛАСТЕРА (обратный срез: кластер -> товары)
+    (v1/analytics/local-sale/clusters-items/info) [BETA].
+    macrolocal_cluster_to_ids обязателен — список id кластеров доставки (число, строка с запятыми
+    или список строк; массивы целых платформа не валидирует — передавайте строки).
+    """ + LOCAL_SALE_DOC
+    body = _local_sale_body(date_from, date_to, skus, delivery_schema, macrolocal_cluster_to_ids,
+                            macrolocal_cluster_from_ids, overpayment_reasons, supply_period,
+                            limit, offset, sort_by, sort_dir, require_skus=False, require_cluster_to=True)
+    if isinstance(body, str):
+        return body
+    return _fmt(await _call("/v1/analytics/local-sale/clusters-items/info", body))
+
+
 @mcp.tool()
 async def stocks_analytics(limit: int = 100, offset: int = 0) -> str:
     """Отчёт по остаткам и товарам на складах Ozon (v2/analytics/stock_on_warehouses).
@@ -572,6 +716,38 @@ async def supply_orders_list(states: Optional[list[str]] = None, sort_by: str = 
 async def supply_order_details(supply_order_id: int) -> str:
     """Подробная информация о заявке на поставку (v1/supply-order/details). supply_order_id — число."""
     return _fmt(await _call("/v1/supply-order/details", {"order_id": int(supply_order_id)}))
+
+
+@mcp.tool()
+async def supply_order_bundle(bundle_ids: Union[int, str, list[str]], limit: int = 100,
+                              last_id: str = "", query: str = "",
+                              sort_field: Optional[str] = None, is_asc: bool = False) -> str:
+    """Состав поставки или заявки на поставку (v1/supply-order/bundle): SKU, offer_id,
+    названия и количества товаров внутри поставки.
+    bundle_ids — bundle_id из ответа supply_order_details (UUID-строка; одно значение,
+    строка с запятыми или список строк — элементы только строковые). limit 1–100.
+    Пагинация: передавайте last_id (SKU последнего элемента страницы), пока has_next=true.
+    supply_order_details сам товарный состав не возвращает — сначала details, затем bundle.
+    sort_field: SKU/NAME/QUANTITY/TOTAL_VOLUME_IN_LITRES; is_asc=true — по возрастанию."""
+    try:
+        ids = _str_list(bundle_ids, "bundle_ids")
+    except ValueError as e:
+        return str(e)
+    if not ids:
+        return "bundle_ids: обязательный параметр — bundle_id (UUID) из ответа supply_order_details."
+    if len(ids) > 100:
+        return f"bundle_ids: максимум 100 значений за один вызов, получено {len(ids)}."
+    sort_field = (sort_field or "").strip().upper() or None
+    if sort_field and sort_field not in ("SKU", "NAME", "QUANTITY", "TOTAL_VOLUME_IN_LITRES"):
+        return "sort_field: допустимые значения SKU/NAME/QUANTITY/TOTAL_VOLUME_IN_LITRES."
+    body: dict[str, Any] = {"bundle_ids": ids, "limit": max(1, min(limit, 100)), "is_asc": is_asc}
+    if last_id:
+        body["last_id"] = str(last_id)
+    if query:
+        body["query"] = query
+    if sort_field:
+        body["sort_field"] = sort_field
+    return _fmt(await _call("/v1/supply-order/bundle", body))
 
 
 @mcp.tool()
