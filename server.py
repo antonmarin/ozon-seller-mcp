@@ -1,4 +1,4 @@
-"""MCP-сервер для Ozon Seller API (v3.24).
+"""MCP-сервер для Ozon Seller API (v3.25).
 
 Запуск:  python server.py                      # stdio (для Claude Desktop, Cursor и т.п.)
          python server.py --transport streamable-http --host 0.0.0.0 --port 8000
@@ -502,19 +502,74 @@ async def finance_balance(days: int = 7) -> str:
 
 # -------------------- аналитика --------------------
 
+ANALYTICS_DIMENSIONS = ("sku", "spu", "day", "week", "month", "unknownDimension",
+                        "year", "category1", "category2", "brand", "modelID", "descriptionType")
+ANALYTICS_METRICS = ("revenue", "ordered_units", "unknown_metric",
+                     "hits_view_search", "hits_view_pdp", "hits_view",
+                     "hits_tocart_search", "hits_tocart_pdp", "hits_tocart",
+                     "session_view_search", "session_view_pdp", "session_view",
+                     "conv_tocart_search", "conv_tocart_pdp", "conv_tocart",
+                     "returns", "cancellations", "delivered_units", "position_category")
+
 @mcp.tool()
 async def analytics_data(date_from: str, date_to: str, metrics: list[str],
                          dimensions: Optional[list[str]] = None, limit: int = 100,
-                         sorts: Optional[list[dict]] = None, filters: Optional[list[dict]] = None) -> str:
+                         offset: int = 0, sorts: Optional[list[dict]] = None,
+                         filters: Optional[list[dict]] = None) -> str:
     """Данные аналитики за период (v1/analytics/data).
-    Пример: metrics=["ordered_units","revenue"], dimensions=["day","sku"], date_from/date_to в формате YYYY-MM-DD.
-    Популярные метрики: revenue, ordered_units, ordered_amount, hits_view, hits_view_search, position_query,
-    sell_rate_stock_pct, available_stock_amount. Размерности: day, week, month, sku, cluster_name."""
-    body: dict[str, Any] = {"date_from": date_from, "date_to": date_to, "metrics": metrics,
-                            "limit": max(1, min(limit, 1000)), "offset": 0}
-    if dimensions: body["dimension"] = dimensions
-    if sorts: body["sort"] = sorts
-    if filters: body["filters"] = filters
+    date_from/date_to — YYYY-MM-DD. dimension — группировка, обязательное поле
+    (по умолчанию ["sku"]). Доступные всем: sku, spu, day, week, month;
+    только Premium Plus: year, category1, category2, brand, modelID,
+    descriptionType. metrics — до 14 штук; доступны всем: revenue (заказано
+    на сумму) и ordered_units (заказано товаров); остальные (hits_view,
+    hits_tocart, session_view, conv_tocart, returns, cancellations,
+    delivered_units, position_category) — только Premium Plus.
+    sorts — [{"key": "<метрика>", "order": "ASC|DESC"}]; допустим старый
+    ключ by — он пересылается как key. filters — [{"key": "<атрибут из
+    dimension/metrics, кроме brand>", "op": "<FilterOp>", "value": "<строка>"}].
+    offset — смещение для пагинации (по умолчанию 0)."""
+    for name, value in (("date_from", date_from), ("date_to", date_to)):
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            return f"Ошибка: {name} должен быть датой в формате YYYY-MM-DD (например 2026-12-01), получено {value!r}."
+    dims = list(dimensions) if dimensions else ["sku"]
+    bad_dims = [d for d in dims if d not in ANALYTICS_DIMENSIONS]
+    if bad_dims:
+        return ("Ошибка: недопустимые размерности " + ", ".join(bad_dims)
+                + ". Доступны: " + ", ".join(ANALYTICS_DIMENSIONS)
+                + " (year, category1, category2, brand, modelID, descriptionType — только Premium Plus).")
+    if not metrics:
+        return "Ошибка: метрики обязательны. Без Premium Plus доступны revenue (заказано на сумму) и ordered_units (заказано товаров)."
+    if len(metrics) > 14:
+        return f"Ошибка: метрик не может быть больше 14 (передано {len(metrics)})."
+    bad_metrics = [m for m in metrics if m not in ANALYTICS_METRICS]
+    if bad_metrics:
+        return ("Ошибка: недопустимые метрики " + ", ".join(bad_metrics)
+                + ". Без Premium Plus доступны только revenue и ordered_units; полный список: "
+                + ", ".join(ANALYTICS_METRICS) + ".")
+    sort_items: list[dict[str, Any]] = []
+    for s in sorts or []:
+        if not isinstance(s, dict) or ("by" not in s and "key" not in s):
+            return ("Ошибка: каждый элемент sorts — объект с ключом key (метрика, по которой сортируем) "
+                    "и order (ASC или DESC), например {\"key\": \"revenue\", \"order\": \"DESC\"}.")
+        item = dict(s)
+        if "by" in item and "key" not in item:
+            item["key"] = item.pop("by")
+        order = item.get("order", "ASC")
+        if str(order).upper() not in ("ASC", "DESC"):
+            return f"Ошибка: order в sorts должен быть ASC или DESC, получено {order!r}."
+        item["order"] = str(order).upper()
+        sort_items.append(item)
+    for f in filters or []:
+        if not isinstance(f, dict) or not all(k in f for k in ("key", "op", "value")):
+            return ("Ошибка: каждый элемент filters — объект с ключами key, op и value, "
+                    "например {\"key\": \"sku\", \"op\": \"EQ\", \"value\": \"6403361006\"}.")
+    body: dict[str, Any] = {"date_from": date_from, "date_to": date_to,
+                            "dimension": dims, "metrics": list(metrics),
+                            "limit": max(1, min(limit, 1000)), "offset": max(0, offset)}
+    if sort_items:
+        body["sort"] = sort_items
+    if filters:
+        body["filters"] = filters
     return _fmt(await _call("/v1/analytics/data", body))
 
 

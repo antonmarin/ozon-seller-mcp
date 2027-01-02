@@ -280,6 +280,17 @@ rebinding — она отбивает запросы с «чужим» заго�
 
 ## Журнал изменений
 
+### v3.25 (01.01.2027)
+
+- **`analytics_data` переработан по свежему swagger** (`POST /v1/analytics/data`):
+  - `dimension` теперь отправляется всегда (обязательное поле API); по умолчанию `["sku"]`.
+  - Валидация размерностей: `sku`, `spu`, `day`, `week`, `month` (всем) и `year`, `category1`, `category2`, `brand`, `modelID`, `descriptionType` (только Premium Plus).
+  - Валидация метрик (до 14 шт): всем — `revenue`, `ordered_units`; Premium Plus — `hits_view*`, `hits_tocart*`, `session_view*`, `conv_tocart*`, `returns`, `cancellations`, `delivered_units`, `position_category`. Из докстринга убраны несуществующие метрики и размерности (`position_query`, `cluster_name` и др.).
+  - Сортировка по swagger — `sort: [{"key", "order"}]`; старый ключ `by` принимается и пересылается как `key`, `order` нормализуется в ASC/DESC.
+  - `filters` проверяются на ключи `key`/`op`/`value` (по swagger: `op` — EQ/GT/GTE/LT/LTE, значение — строка); добавлен параметр `offset` для пагинации.
+  - Даты валидируются локально (YYYY-MM-DD) с понятной подсказкой.
+- Проверено: py_compile OK; импорт модуля (mcp 1.30); 40 тулов; 10 поведенческих тестов на заглушке сети (тело запроса, нормализация `sort`, клемпинг `limit`, подсказки на невалидный ввод). Тул подтверждён на проде вызовом от 31.12 — цифры совпали с `ozon_api_call`.
+
 ### v3.24 (31.12.2026)
 - Три новых read-only тула (пути сверены со swagger от 31.12):
   - `local_sale_items_clusters` — POST `/v1/analytics/local-sale/items-clusters/info` [BETA]: локальность продаж товара по кластерам — фактические заказы (total_quantity/local_quantity), индекс локальности, потери Ozon с причинами (NO_SUPPLIES_TO_CLUSTER / MISSING_ITEMS_IN_CLUSTER / FREQUENT_OUT_OF_STOCK). Замена прогнозным рекомендациям Ozon по кластерам (метод рекомендаций в API не существует). `skus` обязателен; пагинация через `offset`; сортировка sort_by (IMPACT_SHARE/LOCALITY/OVERPAYMENT_TOTAL/OVERPAYMENT_NON_LOCAL/OVERPAYMENT_DELTA) и sort_dir.
