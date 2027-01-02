@@ -14,6 +14,7 @@ MCP-сервер (Model Context Protocol) для Ozon Seller API. Позволя
 - `analytics_data`, `stocks_analytics` — аналитика продаж и остатков
 - `local_sale_items_clusters`, `local_sale_clusters_items` — локальность продаж по кластерам (заказы, индекс локальности, потери; [BETA] в Ozon)
 - `returns_list`, `reviews_list` — возвраты и отзывы
+- `local_sale_items_clusters`, `local_sale_clusters_items` — локальность продаж по кластерам
 - `realization_reports_list`, `reports_list` — список закрытых отчётов о реализации и список задач отчётов (номера, статусы, ссылки на CSV)
 - `warehouse_list`, `cluster_list` — склады и кластеры
 - `supply_orders_list`, `supply_order_details`, `supply_order_bundle` (состав поставки), `supply_draft_info` — заявки на поставку
@@ -29,7 +30,7 @@ MCP-сервер (Model Context Protocol) для Ozon Seller API. Позволя
 - `fbs_ship` — собрать отправления FBS
 - `supply_draft_create` — создать черновик заявки на поставку
 - `realization_report_by_number` — отчёт о реализации по номеру (создаёт задачу отчёта на стороне Ozon)
-- `realization_posting_report` — позаказный отчёт о реализации (создаёт задачу отчёта на стороне Ozon)
+- `realization_posting_report_by_number` — позаказный отчёт о реализации по номеру отчёта (создаёт задачу отчёта на стороне Ozon)
 
 **Требуют подписку Ozon (без неё Ozon отвечает 403, помечено в описании тула):**
 - `realization_by_day_report` — дневной отчёт о реализации (нужна Ozon Premium Plus)
@@ -287,6 +288,30 @@ rebinding — она отбивает запросы с «чужим» заго�
 
 ## Журнал изменений
 
+### v3.28 (02.01.2027)
+
+- Новый тула вместо устаревшего: `realization_posting_report_by_number` — POST
+  `/v1/report/finance/realization/number/posting/create`, позаказный отчёт по номеру отчёта
+  (номер из `realization_reports_list`). Помечен [ИЗМЕНЯЕТ ДАННЫЕ] по договорённости с владельцем
+  (создаёт задачу отчёта на стороне Ozon, товары и деньги не трогает).
+- Удалён тул `realization_posting_report` (старый путь `/v1/report/realization/posting/create`,
+  month/year): по новости Ozon for dev от 18.11.2026 с 01.11.2026 устаревшие методы не возвращают
+  отчёты, сформированные после этой даты — для декабрьского отчёта и позже нужен только новый путь.
+- Обновлена подсказка `realization_reports_list`: теперь указывает оба отчёта по номеру и правило
+  формирования (первые 5 рабочих дней следующего месяца, не позднее 8 числа; формирование идёт
+  несколько раз в месяц, пустой ответ по номеру — отчёт за период не сформирован).
+- Проверено: py_compile OK; импорт (mcp 1.x); 46 тулов; старого тула нет, новый на месте со схемой
+  `number: str`; описания непустые.
+
+### v3.27 (02.01.2027)
+
+- Исправление: у тулов `local_sale_items_clusters` и `local_sale_clusters_items` описание в MCP-схеме было пустым.
+  Причина: докстринг был записан как выражение `"""...""" + LOCAL_SALE_DOC` — конкатенация с переменной не является
+  докстрингом, Python вычислял и отбрасывал её, FastMCP получал пустой `__doc__`. Дефект существовал в v3.25.
+  Исправление: склеенные описания вынесены в константы `_DOC_LOCAL_SALE_ITEMS` и `_DOC_LOCAL_SALE_CLUSTERS`
+  и передаются декоратору через `@mcp.tool(description=...)`. Проверено: `list_tools` возвращает непустые описания.
+- Проверено: py_compile OK; импорт модуля (mcp 1.x); 46 тулов; payload-конструкторы и распознавание 403-подписки протестированы на заглушке сети.
+
 ### v3.26 (02.01.2027)
 
 - Новые тула по отчётам о реализации (пути в endpoints.json уже были; проверены на проде 02.01.2027):
@@ -299,7 +324,6 @@ rebinding — она отбивает запросы с «чужим» заго�
   - `review_count` — POST `/v2/review/count`: **нужна Ozon Premium** (403 «not available with existing subscription», проверено 31.12.2026).
   - В докстринг `reviews_list` добавлена явная пометка о Premium (сам метод не менялся).
 - Все тула и `ozon_api_call`: HTTP 403 распознаёт подписочные блокировки — к сообщению ошибки добавляется «ТРЕБУЕТСЯ ПОДПИСКА Ozon Premium Plus» (message содержит «Premium plus subscription») или «ТРЕБУЕТСЯ ПОДПИСКА Ozon Premium» («not available with existing subscription»).
-- Проверено: py_compile OK; импорт модуля (mcp/httpx в песочнице); 46 тулов; лёгкие поведенческие проверки payload-конструкторов.
 
 ### v3.25 (01.01.2027)
 

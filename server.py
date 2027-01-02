@@ -1,4 +1,4 @@
-"""MCP-сервер для Ozon Seller API (v3.26).
+"""MCP-сервер для Ozon Seller API (v3.28).
 
 Запуск:  python server.py                      # stdio (для Claude Desktop, Cursor и т.п.)
          python server.py --transport streamable-http --host 0.0.0.0 --port 8000
@@ -513,8 +513,11 @@ async def finance_balance(days: int = 7) -> str:
 async def realization_reports_list(from_date: str, to_date: str, page: int = 1) -> str:
     """Список закрытых отчётов о реализации (v1/report/finance/realization/list, [BETA]).
     from_date/to_date — YYYY-MM-DD, между ними не более 31 дня. Возвращает номера отчётов
-    и их периоды; сам отчёт по номеру — realization_report_by_number, задачи и CSV — reports_list.
-    Месячный отчёт появляется после закрытия месяца (обычно в первые дни следующего)."""
+    и их периоды; закрывающий отчёт по номеру — realization_report_by_number, позаказный —
+    realization_posting_report_by_number, задачи и CSV — reports_list.
+    Отчёты формируются по итогам месяца в первые 5 рабочих дней следующего, не позднее 8 числа;
+    по данным Ozon for dev формирование идёт несколько раз в месяц, пустой ответ по номеру —
+    отчёт за период ещё не сформирован."""
     return _fmt(await _call("/v1/report/finance/realization/list",
                             {"from": from_date, "to": to_date, "page": max(1, page)}))
 
@@ -539,19 +542,16 @@ async def reports_list(page: int = 1, page_size: int = 50) -> str:
 
 
 @mcp.tool()
-async def realization_posting_report(month: int, year: int,
-                                     posting_numbers: Union[int, str, list[str]]) -> str:
-    """[ИЗМЕНЯЕТ ДАННЫЕ] Позаказный отчёт о реализации (v1/report/realization/posting/create).
-    month (1–12) и year — месяц отчёта; posting_numbers — номера отправлений (строка через
-    запятую, число или список строк). Возвращает код задачи; CSV затем через reports_list → file.
-    В колонках CSV: commission_ratio, seller_price_per_instance, delivery_commission_total
-    и return_commission_* по каждому отправлению — из них видна реальная стоимость возврата.
-    Важно: строки пустые, пока месячный отчёт за этот месяц не закрыт (первые дни следующего
-    месяца). Помечен изменяющим по договорённости: создаёт задачу отчёта на стороне Ozon,
-    товары и деньги не трогает."""
-    nums = _str_list(posting_numbers, "posting_numbers")
-    return _fmt(await _call("/v1/report/realization/posting/create",
-                            {"month": str(month), "year": str(year), "posting_numbers": nums}))
+async def realization_posting_report_by_number(number: str) -> str:
+    """[ИЗМЕНЯЕТ ДАННЫЕ] Позаказный отчёт о реализации по номеру отчёта
+    (v1/report/finance/realization/number/posting/create).
+    number — номер отчёта из realization_reports_list. Возвращает код задачи; готовый CSV
+    со строками по отправлениям (commission_ratio, seller_price_per_instance,
+    delivery_commission_*, return_commission_*) затем через reports_list → file.
+    Новая схема Ozon: с 01.11.2026 старый позаказный метод по месяцу/году не возвращает
+    отчёты, сформированные после этой даты. Помечен изменяющим по договорённости:
+    создаёт задачу отчёта на стороне Ozon, товары и деньги не трогает."""
+    return _fmt(await _call("/v1/report/finance/realization/number/posting/create", {"number": number}))
 
 
 @mcp.tool()
@@ -708,7 +708,13 @@ impact_share, overpayment {total, delta, non_local}, overpayment_reasons
 cluster id — из cluster_list (поле macrolocal_cluster_id)."""
 
 
-@mcp.tool()
+_DOC_LOCAL_SALE_ITEMS = """Локальность продаж ТОВАРА по кластерам (v1/analytics/local-sale/items-clusters/info) [BETA].
+    skus обязателен — список SKU (число, строка с запятыми или список строк; массивы целых
+    платформа не валидирует — передавайте строки).
+    """ + LOCAL_SALE_DOC
+
+
+@mcp.tool(description=_DOC_LOCAL_SALE_ITEMS)
 async def local_sale_items_clusters(date_from: str, date_to: str,
                                     skus: Optional[Union[int, str, list[str]]] = None,
                                     delivery_schema: str = "ALL",
@@ -718,10 +724,6 @@ async def local_sale_items_clusters(date_from: str, date_to: str,
                                     supply_period: Optional[str] = None,
                                     limit: int = 100, offset: int = 0,
                                     sort_by: Optional[str] = None, sort_dir: str = "DESC") -> str:
-    """Локальность продаж ТОВАРА по кластерам (v1/analytics/local-sale/items-clusters/info) [BETA].
-    skus обязателен — список SKU (число, строка с запятыми или список строк; массивы целых
-    платформа не валидирует — передавайте строки).
-    """ + LOCAL_SALE_DOC
     body = _local_sale_body(date_from, date_to, skus, delivery_schema, macrolocal_cluster_to_ids,
                             macrolocal_cluster_from_ids, overpayment_reasons, supply_period,
                             limit, offset, sort_by, sort_dir, require_skus=True, require_cluster_to=False)
@@ -730,7 +732,14 @@ async def local_sale_items_clusters(date_from: str, date_to: str,
     return _fmt(await _call("/v1/analytics/local-sale/items-clusters/info", body))
 
 
-@mcp.tool()
+_DOC_LOCAL_SALE_CLUSTERS = """Локальность продаж КЛАСТЕРА (обратный срез: кластер -> товары)
+    (v1/analytics/local-sale/clusters-items/info) [BETA].
+    macrolocal_cluster_to_ids обязателен — список id кластеров доставки (число, строка с запятыми
+    или список строк; массивы целых платформа не валидирует — передавайте строки).
+    """ + LOCAL_SALE_DOC
+
+
+@mcp.tool(description=_DOC_LOCAL_SALE_CLUSTERS)
 async def local_sale_clusters_items(date_from: str, date_to: str,
                                     macrolocal_cluster_to_ids: Optional[Union[int, str, list[str]]] = None,
                                     skus: Optional[Union[int, str, list[str]]] = None,
@@ -740,11 +749,6 @@ async def local_sale_clusters_items(date_from: str, date_to: str,
                                     supply_period: Optional[str] = None,
                                     limit: int = 100, offset: int = 0,
                                     sort_by: Optional[str] = None, sort_dir: str = "DESC") -> str:
-    """Локальность продаж КЛАСТЕРА (обратный срез: кластер -> товары)
-    (v1/analytics/local-sale/clusters-items/info) [BETA].
-    macrolocal_cluster_to_ids обязателен — список id кластеров доставки (число, строка с запятыми
-    или список строк; массивы целых платформа не валидирует — передавайте строки).
-    """ + LOCAL_SALE_DOC
     body = _local_sale_body(date_from, date_to, skus, delivery_schema, macrolocal_cluster_to_ids,
                             macrolocal_cluster_from_ids, overpayment_reasons, supply_period,
                             limit, offset, sort_by, sort_dir, require_skus=False, require_cluster_to=True)
