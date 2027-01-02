@@ -1,4 +1,4 @@
-"""MCP-сервер для Ozon Seller API (v3.25).
+"""MCP-сервер для Ozon Seller API (v3.26).
 
 Запуск:  python server.py                      # stdio (для Claude Desktop, Cursor и т.п.)
          python server.py --transport streamable-http --host 0.0.0.0 --port 8000
@@ -104,10 +104,17 @@ async def _call(path: str, payload: dict | None = None, method: str = "POST") ->
         note = (" ВОЗМОЖНАЯ БЛОКИРОВКА: 403 также может означать, что метод недоступен на вашем тарифе"
                 " или роли ключа — проверьте подписку и роли API-ключа в кабинете.") \
             if resp.status_code == 403 else ""
+        sub_note = ""
+        if resp.status_code == 403 and isinstance(body, dict):
+            msg_text = str(body.get("message", ""))
+            if "Premium plus subscription" in msg_text:
+                sub_note = " ТРЕБУЕТСЯ ПОДПИСКА Ozon Premium Plus — метод недоступен на текущем тарифе."
+            elif "not available with existing subscription" in msg_text:
+                sub_note = " ТРЕБУЕТСЯ ПОДПИСКА Ozon Premium — метод недоступен на текущей подписке."
         raise RuntimeError(
             f"HTTP {resp.status_code} от {path}. Проверьте OZON_CLIENT_ID и OZON_API_KEY "
             f"(ключ должен быть активен, у владельца ключа роль администратора и scope «API ключи» "
-            f"и «Продавец»).{note} Ответ: {body}"
+            f"и «Продавец»).{note}{sub_note} Ответ: {body}"
         )
     if resp.status_code == 404:
         if f"POST {path}" in ENDPOINTS or f"GET {path}" in ENDPOINTS:
@@ -500,6 +507,63 @@ async def finance_balance(days: int = 7) -> str:
                             {"date_from": from_date, "date_to": from_date}))
 
 
+# -------------------- отчёты и реализация --------------------
+
+@mcp.tool()
+async def realization_reports_list(from_date: str, to_date: str, page: int = 1) -> str:
+    """Список закрытых отчётов о реализации (v1/report/finance/realization/list, [BETA]).
+    from_date/to_date — YYYY-MM-DD, между ними не более 31 дня. Возвращает номера отчётов
+    и их периоды; сам отчёт по номеру — realization_report_by_number, задачи и CSV — reports_list.
+    Месячный отчёт появляется после закрытия месяца (обычно в первые дни следующего)."""
+    return _fmt(await _call("/v1/report/finance/realization/list",
+                            {"from": from_date, "to": to_date, "page": max(1, page)}))
+
+
+@mcp.tool()
+async def realization_report_by_number(number: str) -> str:
+    """[ИЗМЕНЯЕТ ДАННЫЕ] Отчёт о реализации по его номеру (v1/report/finance/realization/number/create).
+    number — из realization_reports_list. Возвращает только код задачи; готовый CSV с колонками
+    delivery_commission_* и return_commission_* затем через reports_list (поле file у задачи).
+    Спорный момент безопасности: метод не меняет товары и деньги — он лишь создаёт задачу
+    генерации отчёта на стороне Ozon, но по договорённости помечен изменяющим."""
+    return _fmt(await _call("/v1/report/finance/realization/number/create", {"number": number}))
+
+
+@mcp.tool()
+async def reports_list(page: int = 1, page_size: int = 50) -> str:
+    """Список задач отчётов со статусами и ссылками на файлы (v1/report/list).
+    page_size 1–1000. У задач report_type finance_realization_* со статусом success поле file —
+    прямая ссылка на CSV (скачивается обычным HTTP-запросом). Готовность: status=success, error пуст."""
+    return _fmt(await _call("/v1/report/list",
+                            {"page": max(1, page), "page_size": max(1, min(page_size, 1000))}))
+
+
+@mcp.tool()
+async def realization_posting_report(month: int, year: int,
+                                     posting_numbers: Union[int, str, list[str]]) -> str:
+    """[ИЗМЕНЯЕТ ДАННЫЕ] Позаказный отчёт о реализации (v1/report/realization/posting/create).
+    month (1–12) и year — месяц отчёта; posting_numbers — номера отправлений (строка через
+    запятую, число или список строк). Возвращает код задачи; CSV затем через reports_list → file.
+    В колонках CSV: commission_ratio, seller_price_per_instance, delivery_commission_total
+    и return_commission_* по каждому отправлению — из них видна реальная стоимость возврата.
+    Важно: строки пустые, пока месячный отчёт за этот месяц не закрыт (первые дни следующего
+    месяца). Помечен изменяющим по договорённости: создаёт задачу отчёта на стороне Ozon,
+    товары и деньги не трогает."""
+    nums = _str_list(posting_numbers, "posting_numbers")
+    return _fmt(await _call("/v1/report/realization/posting/create",
+                            {"month": str(month), "year": str(year), "posting_numbers": nums}))
+
+
+@mcp.tool()
+async def realization_by_day_report(day: int, month: int, year: int) -> str:
+    """ТРЕБУЕТСЯ ПОДПИСКА Ozon Premium Plus: без неё Ozon отвечает 403
+    «Data is available only with a Premium plus subscription» (проверено 02.01.2027).
+    Отчёт о реализации товаров за день (v1/finance/realization/by-day).
+    day/month/year — дата отчёта; без подписки вызов не пройдёт."""
+    return _fmt(await _call("/v1/finance/realization/by-day",
+                            {"day": str(day), "month": str(month), "year": str(year)}))
+
+
 # -------------------- аналитика --------------------
 
 ANALYTICS_DIMENSIONS = ("sku", "spu", "day", "week", "month", "unknownDimension",
@@ -713,13 +777,23 @@ async def returns_list(days: int = 30, limit: int = 200, last_id: int = 0) -> st
 @mcp.tool()
 async def reviews_list(status: str = "ALL", limit: int = 50, last_id: str = "", sort_dir: str = "ASC") -> str:
     """Список отзывов (v2/review/list). status: ALL, NEW, VIEWED, PROCESSED. limit 20–100.
-    Пагинация: передавайте last_id из ответа, пока has_next=true."""
+    Пагинация: передавайте last_id из ответа, пока has_next=true.
+    ТРЕБУЕТСЯ ПОДПИСКА Ozon Premium: без неё Ozon отвечает 403
+    «not available with existing subscription» (проверено 31.12.2026; то же у v1/review/list)."""
     body: dict[str, Any] = {"limit": max(20, min(limit, 100)),
                             "filters": {"status": status if status else "ALL"},
                             "sort_dir": sort_dir}
     if last_id:
         body["last_id"] = last_id
     return _fmt(await _call("/v2/review/list", body))
+
+
+@mcp.tool()
+async def review_count() -> str:
+    """ТРЕБУЕТСЯ ПОДПИСКА Ozon Premium: без неё Ozon отвечает 403
+    «not available with existing subscription» (проверено 31.12.2026).
+    Количество отзывов по статусам (v2/review/count). На тарифе без Premium недоступен."""
+    return _fmt(await _call("/v2/review/count"))
 
 
 # -------------------- склады, кластеры, поставки FBO --------------------

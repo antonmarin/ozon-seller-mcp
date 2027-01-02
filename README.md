@@ -14,6 +14,7 @@ MCP-сервер (Model Context Protocol) для Ozon Seller API. Позволя
 - `analytics_data`, `stocks_analytics` — аналитика продаж и остатков
 - `local_sale_items_clusters`, `local_sale_clusters_items` — локальность продаж по кластерам (заказы, индекс локальности, потери; [BETA] в Ozon)
 - `returns_list`, `reviews_list` — возвраты и отзывы
+- `realization_reports_list`, `reports_list` — список закрытых отчётов о реализации и список задач отчётов (номера, статусы, ссылки на CSV)
 - `warehouse_list`, `cluster_list` — склады и кластеры
 - `supply_orders_list`, `supply_order_details`, `supply_order_bundle` (состав поставки), `supply_draft_info` — заявки на поставку
 - `actions_list`, `seller_actions_list` — акции
@@ -27,6 +28,12 @@ MCP-сервер (Model Context Protocol) для Ozon Seller API. Позволя
 - `update_prices` — обновить цены
 - `fbs_ship` — собрать отправления FBS
 - `supply_draft_create` — создать черновик заявки на поставку
+- `realization_report_by_number` — отчёт о реализации по номеру (создаёт задачу отчёта на стороне Ozon)
+- `realization_posting_report` — позаказный отчёт о реализации (создаёт задачу отчёта на стороне Ozon)
+
+**Требуют подписку Ozon (без неё Ozon отвечает 403, помечено в описании тула):**
+- `realization_by_day_report` — дневной отчёт о реализации (нужна Ozon Premium Plus)
+- `reviews_list`, `review_count` — отзывы (нужна Ozon Premium)
 
 **Универсальный:**
 - `ozon_api_call` — вызов любого из 498 методов API (из спецификации docs.ozon.ru/api/seller).
@@ -279,6 +286,20 @@ rebinding — она отбивает запросы с «чужим» заго�
 - API ограничивает частоту запросов; при HTTP 429 сервер повторяет запрос сам.
 
 ## Журнал изменений
+
+### v3.26 (02.01.2027)
+
+- Новые тула по отчётам о реализации (пути в endpoints.json уже были; проверены на проде 02.01.2027):
+  - `realization_reports_list` — POST `/v1/report/finance/realization/list` [BETA]: номера закрытых отчётов с периодами (from/to не более 31 дня).
+  - `realization_report_by_number` — POST `/v1/report/finance/realization/number/create`: отчёт по номеру → код задачи; CSV через `reports_list` → `file`. Помечен [ИЗМЕНЯЕТ ДАННЫЕ] по договорённости с владельцем (создаёт задачу отчёта, товары и деньги не трогает).
+  - `realization_posting_report` — POST `/v1/report/realization/posting/create`: позаказный отчёт по отправлениям (month/year строками, posting_numbers строкой через запятую или списком). Пуст, пока месячный отчёт за месяц не закрыт. Помечен [ИЗМЕНЯЕТ ДАННЫЕ] по той же причине.
+  - `reports_list` — POST `/v1/report/list`: задачи отчётов со статусами и ссылками на CSV (page_size 1–1000).
+- Подписочно-зависимые методы добавлены/помечены явно (по запросу владельца):
+  - `realization_by_day_report` — POST `/v1/finance/realization/by-day`: **нужна Ozon Premium Plus** (403 «Data is available only with a Premium plus subscription», проверено 02.01.2027).
+  - `review_count` — POST `/v2/review/count`: **нужна Ozon Premium** (403 «not available with existing subscription», проверено 31.12.2026).
+  - В докстринг `reviews_list` добавлена явная пометка о Premium (сам метод не менялся).
+- Все тула и `ozon_api_call`: HTTP 403 распознаёт подписочные блокировки — к сообщению ошибки добавляется «ТРЕБУЕТСЯ ПОДПИСКА Ozon Premium Plus» (message содержит «Premium plus subscription») или «ТРЕБУЕТСЯ ПОДПИСКА Ozon Premium» («not available with existing subscription»).
+- Проверено: py_compile OK; импорт модуля (mcp/httpx в песочнице); 46 тулов; лёгкие поведенческие проверки payload-конструкторов.
 
 ### v3.25 (01.01.2027)
 
